@@ -89,8 +89,18 @@ export function AppNav({ user }: { user: SessionUser }) {
       </aside>
 
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card/90 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md lg:hidden">
-        {brand}
-        {logout("size-9 rounded-md p-0 text-muted-foreground", <LogOutIcon className="size-4.5" />)}
+        <div className="flex items-center gap-2">
+          {brand}
+          <span className="rounded bg-muted px-1.5 py-0.5 font-lexend text-[11px] font-medium text-muted-foreground tabular-nums">
+            v{process.env.NEXT_PUBLIC_APP_VERSION ?? "0.1.0"}
+          </span>
+        </div>
+        <div className="flex items-center gap-1">
+          <span className="hidden text-[11px] text-muted-foreground tabular-nums sm:inline">
+            {process.env.NEXT_PUBLIC_BUILD_TIME ?? ""}
+          </span>
+          {logout("size-9 rounded-md p-0 text-muted-foreground", <LogOutIcon className="size-4.5" />)}
+        </div>
       </header>
 
       <nav

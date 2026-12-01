@@ -58,22 +58,36 @@ export function ConfigForm({ initial }: { initial: Config }) {
       <Section title="Lịch nhắc hạn" note="Hệ thống tự kiểm tra mỗi ngày theo giờ Việt Nam.">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Giờ gửi mỗi ngày">
-            <NativeSelect className={selectControl} value={cfg.notifyHour} onChange={(e) => set("notifyHour", Number(e.target.value))}>
-              {Array.from({ length: 24 }, (_, h) => <NativeSelectOption key={h} value={h}>{h}:00</NativeSelectOption>)}
-            </NativeSelect>
+            <SearchableSelect
+              ariaLabel="Giờ gửi mỗi ngày"
+              value={String(cfg.notifyHour)}
+              onValueChange={(v) => set("notifyHour", Number(v))}
+              searchPlaceholder="Tìm giờ..."
+              options={Array.from({ length: 24 }, (_, h) => ({ value: String(h), label: `${h}:00` }))}
+            />
           </Field>
           <Field label="Nhắc trước (số ngày, cách nhau dấu phẩy)"><Input className={control} {...bind("remindDays")} /></Field>
           <div className="grid content-start gap-2">
             {toggle("weeklyEnabled", "Báo cáo tuần (hết hạn trong 7 ngày)")}
-            <NativeSelect className={selectControl} aria-label="Ngày gửi báo cáo tuần" disabled={!cfg.weeklyEnabled} value={cfg.weeklyDay} onChange={(e) => set("weeklyDay", Number(e.target.value))}>
-              {DAYS.map((d, i) => <NativeSelectOption key={d} value={i + 1}>{d}</NativeSelectOption>)}
-            </NativeSelect>
+            <SearchableSelect
+              ariaLabel="Ngày gửi báo cáo tuần"
+              disabled={!cfg.weeklyEnabled}
+              value={String(cfg.weeklyDay)}
+              onValueChange={(v) => set("weeklyDay", Number(v))}
+              searchPlaceholder="Tìm thứ..."
+              options={DAYS.map((d, i) => ({ value: String(i + 1), label: d }))}
+            />
           </div>
           <div className="grid content-start gap-2">
             {toggle("monthlyEnabled", "Báo cáo tháng (hết hạn trong 30 ngày)")}
-            <NativeSelect className={selectControl} aria-label="Ngày gửi báo cáo tháng" disabled={!cfg.monthlyEnabled} value={cfg.monthlyDay} onChange={(e) => set("monthlyDay", Number(e.target.value))}>
-              {Array.from({ length: 28 }, (_, i) => <NativeSelectOption key={i} value={i + 1}>Ngày {i + 1}</NativeSelectOption>)}
-            </NativeSelect>
+            <SearchableSelect
+              ariaLabel="Ngày gửi báo cáo tháng"
+              disabled={!cfg.monthlyEnabled}
+              value={String(cfg.monthlyDay)}
+              onValueChange={(v) => set("monthlyDay", Number(v))}
+              searchPlaceholder="Tìm ngày..."
+              options={Array.from({ length: 28 }, (_, i) => ({ value: String(i + 1), label: `Ngày ${i + 1}` }))}
+            />
           </div>
           <Field label="Link webapp đính kèm trong tin nhắn (tuỳ chọn)" className="sm:col-span-2"><Input className={control} type="url" placeholder="https://..." {...bind("appUrl")} /></Field>
         </div>

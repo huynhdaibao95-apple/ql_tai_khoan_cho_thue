@@ -45,6 +45,9 @@ export default async function SettingsPage() {
         </TabsContent>
         <TabsContent value="password"><PasswordForm /></TabsContent>
       </Tabs>
+      <p className="text-xs text-muted-foreground tabular-nums">
+        Phiên bản v{process.env.NEXT_PUBLIC_APP_VERSION ?? "0.1.0"} · Cập nhật lúc {process.env.NEXT_PUBLIC_BUILD_TIME ?? ""}
+      </p>
     </>
   );
 }
