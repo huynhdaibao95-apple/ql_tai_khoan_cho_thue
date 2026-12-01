@@ -2,13 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { saveAccountAction } from "@/app/actions";
-import { control, Field, MoneyInput, selectControl } from "@/components/field";
+import { control, Field, MoneyInput } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Textarea } from "@/components/ui/textarea";
 import { addMonths, isDate, renewBase } from "@/lib/date";
 import { normalize } from "@/lib/format";
@@ -33,6 +33,8 @@ export function AccountForm({ account, services, customers = [], today, onClose 
   // tài khoản mới: hạn tự theo ngày bắt đầu cho tới khi người dùng tự chỉnh
   const [endTouched, setEndTouched] = useState(!isNew);
   const [showCustomers, setShowCustomers] = useState(false);
+  const [recordRevenue, setRecordRevenue] = useState(false);
+  const [revTouched, setRevTouched] = useState(false);
   const { pending, run } = useAction();
 
   const matches = useMemo(() => {
@@ -56,8 +58,18 @@ export function AccountForm({ account, services, customers = [], today, onClose 
     setShowCustomers(false);
   };
 
-  const set = <K extends keyof AccountInput>(k: K, v: AccountInput[K]) => setF((s) => ({ ...s, [k]: v }));
-  const bind = (k: Exclude<keyof AccountInput, "status" | "cycleMonths">) => ({
+  const set = <K extends keyof AccountInput>(k: K, v: AccountInput[K]) => {
+    setF((s) => {
+      const next = { ...s, [k]: v };
+      if (!isNew && !revTouched && (k === "endDate" || k === "price")) {
+        const extended = account?.endDate ? next.endDate > account.endDate : false;
+        const addedPrice = !account?.price && Number(next.price) > 0;
+        setRecordRevenue((extended || addedPrice) && Number(next.price) > 0);
+      }
+      return next;
+    });
+  };
+  const bind = (k: Exclude<keyof AccountInput, "status" | "cycleMonths" | "recordRevenue">) => ({
     value: f[k],
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(k, e.target.value),
   });
@@ -80,23 +92,25 @@ export function AccountForm({ account, services, customers = [], today, onClose 
           className="grid flex-1 gap-3 overflow-y-auto p-6 sm:grid-cols-2"
           onSubmit={(e) => {
             e.preventDefault();
-            run(() => saveAccountAction(f), "Đã lưu tài khoản", onClose);
+            run(() => saveAccountAction({ ...f, recordRevenue }), "Đã lưu tài khoản", onClose);
           }}
         >
           <div className="grid content-start gap-2">
             <Field label="Dịch vụ *">
-              <NativeSelect
-                className={selectControl}
+              <SearchableSelect
+                ariaLabel="Dịch vụ"
                 value={custom ? OTHER : f.service}
-                onChange={(e) => {
-                  const other = e.target.value === OTHER;
+                searchPlaceholder="Tìm dịch vụ..."
+                options={[
+                  ...services.map((s) => ({ value: s, label: s })),
+                  { value: OTHER, label: "Dịch vụ khác..." },
+                ]}
+                onValueChange={(val) => {
+                  const other = val === OTHER;
                   setCustom(other);
-                  set("service", other ? "" : e.target.value);
+                  set("service", other ? "" : val);
                 }}
-              >
-                {services.map((s) => <NativeSelectOption key={s} value={s}>{s}</NativeSelectOption>)}
-                <NativeSelectOption value={OTHER}>Dịch vụ khác...</NativeSelectOption>
-              </NativeSelect>
+              />
             </Field>
             {custom && <Input className={control} aria-label="Tên dịch vụ" placeholder="Nhập tên dịch vụ" required maxLength={40} {...bind("service")} />}
           </div>
@@ -171,15 +185,26 @@ export function AccountForm({ account, services, customers = [], today, onClose 
             />
           </Field>
           <Field label={isNew ? "Chọn nhanh thời hạn (tính từ ngày bắt đầu)" : "Cộng thêm thời hạn"} className="sm:col-span-2">
-            <NativeSelect className={selectControl} value="" onChange={(e) => e.target.value && quick(Number(e.target.value))}>
-              <NativeSelectOption value="">Chọn số tháng...</NativeSelectOption>
-              {[1, 3, 6, 12, 24].map((m) => <NativeSelectOption key={m} value={m}>{m} tháng</NativeSelectOption>)}
-            </NativeSelect>
+            <SearchableSelect
+              ariaLabel="Chọn số tháng"
+              value=""
+              placeholder="Chọn số tháng..."
+              searchPlaceholder="Tìm số tháng..."
+              options={[1, 3, 6, 12, 24].map((m) => ({ value: String(m), label: `${m} tháng` }))}
+              onValueChange={(v) => v && quick(Number(v))}
+            />
           </Field>
-          {!isNew && (
-            <p className="text-xs text-muted-foreground sm:col-span-2">
-              Sửa hạn tại đây không ghi doanh thu. Dùng nút Gia hạn nếu bạn có thu tiền.
-            </p>
+          {!isNew && Number(f.price) > 0 && (
+            <Label className="flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs font-medium text-foreground sm:col-span-2">
+              <Checkbox
+                checked={recordRevenue}
+                onCheckedChange={(v) => {
+                  setRecordRevenue(v === true);
+                  setRevTouched(true);
+                }}
+              />
+              Ghi nhận doanh thu cho lần cập nhật này ({Number(f.price).toLocaleString("vi-VN")} đ)
+            </Label>
           )}
           <Field label="Ghi chú" className="sm:col-span-2"><Textarea className="bg-card" rows={2} {...bind("note")} /></Field>
           <Label className="flex items-center gap-2 py-1 sm:col-span-2">

@@ -3,11 +3,11 @@
 import { UploadIcon } from "lucide-react";
 import { useState } from "react";
 import { importAccountsAction } from "@/app/actions";
-import { control, Field, selectControl } from "@/components/field";
+import { control, Field } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Textarea } from "@/components/ui/textarea";
 import { useAction } from "@/lib/use-action";
 
@@ -61,19 +61,21 @@ export function ImportCsvDialog({ services }: { services: string[] }) {
               </Field>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Dịch vụ mặc định">
-                  <NativeSelect className={selectControl} value={defaultService} onChange={(e) => setDefaultService(e.target.value)}>
-                    <NativeSelectOption value="Chưa phân loại">Chưa phân loại</NativeSelectOption>
-                    {services.map((s) => (
-                      <NativeSelectOption key={s} value={s}>{s}</NativeSelectOption>
-                    ))}
-                  </NativeSelect>
+                  <SearchableSelect
+                    value={defaultService}
+                    onValueChange={setDefaultService}
+                    options={[
+                      { value: "Chưa phân loại", label: "Chưa phân loại" },
+                      ...services.filter((s) => s !== "Chưa phân loại").map((s) => ({ value: s, label: s })),
+                    ]}
+                  />
                 </Field>
                 <Field label="Thời hạn mặc định (nếu thiếu ngày hết hạn)">
-                  <NativeSelect className={selectControl} value={months} onChange={(e) => setMonths(e.target.value)}>
-                    {[1, 3, 6, 12, 24].map((m) => (
-                      <NativeSelectOption key={m} value={String(m)}>{m} tháng</NativeSelectOption>
-                    ))}
-                  </NativeSelect>
+                  <SearchableSelect
+                    value={months}
+                    onValueChange={setMonths}
+                    options={[1, 3, 6, 12, 24].map((m) => ({ value: String(m), label: `${m} tháng` }))}
+                  />
                 </Field>
               </div>
               <Field label="Nội dung CSV *">

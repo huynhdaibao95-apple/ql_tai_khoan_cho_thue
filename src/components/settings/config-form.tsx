@@ -3,12 +3,12 @@
 import { BellIcon } from "lucide-react";
 import { useState } from "react";
 import { runCheckAction, saveConfigAction, testNotifyAction } from "@/app/actions";
-import { control, Field, selectControl } from "@/components/field";
+import { control, Field } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import type { Config } from "@/lib/types";
@@ -90,14 +90,16 @@ export function ConfigForm({ initial }: { initial: Config }) {
         {toggle("emailEnabled", "Bật thông báo qua email")}
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Kênh gửi email">
-            <NativeSelect
-              className={selectControl}
+            <SearchableSelect
+              ariaLabel="Kênh gửi email"
               value={cfg.emailProvider}
-              onChange={(e) => set("emailProvider", e.target.value === "resend" ? "resend" : "cloudflare")}
-            >
-              <NativeSelectOption value="cloudflare">Cloudflare Email Routing (Khuyên dùng)</NativeSelectOption>
-              <NativeSelectOption value="resend">Resend API</NativeSelectOption>
-            </NativeSelect>
+              onValueChange={(v) => set("emailProvider", v === "resend" ? "resend" : "cloudflare")}
+              searchPlaceholder="Tìm kênh gửi..."
+              options={[
+                { value: "cloudflare", label: "Cloudflare Email Routing (Khuyên dùng)" },
+                { value: "resend", label: "Resend API" },
+              ]}
+            />
           </Field>
           <Field label={cfg.emailProvider === "cloudflare" ? "Email gửi đi (thuộc domain Cloudflare)" : "Email gửi đi"}>
             <Input

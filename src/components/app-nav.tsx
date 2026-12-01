@@ -82,6 +82,9 @@ export function AppNav({ user }: { user: SessionUser }) {
             "w-full justify-start gap-2.5 rounded-md px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
             <><LogOutIcon className="size-4" /> Đăng xuất</>,
           )}
+          <p className="mt-2 px-3 text-[11px] text-muted-foreground tabular-nums">
+            v{process.env.NEXT_PUBLIC_APP_VERSION ?? "0.1.0"} · {process.env.NEXT_PUBLIC_BUILD_TIME ?? ""}
+          </p>
         </div>
       </aside>
 

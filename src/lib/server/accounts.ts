@@ -165,8 +165,15 @@ export async function saveAccount(db: D1Database, input: AccountInput) {
         a.startDate, a.endDate, a.price, a.status, a.note, lastNotified, cycleMonths, nowStr(), searchTextOf(a),
       ),
   ];
-  // bán mới: doanh thu tính theo ngày bắt đầu
-  if (!old && a.price) statements.push(revenueInsert(db, a, a.price, a.startDate || todayStr(), "new"));
+  // bán mới hoặc cập nhật có ghi nhận doanh thu
+  if (a.price && a.price > 0) {
+    if (!old) {
+      statements.push(revenueInsert(db, a, a.price, a.startDate || todayStr(), "new"));
+    } else if (input.recordRevenue) {
+      const kind = old.end_date && a.endDate > old.end_date ? "renew" : "new";
+      statements.push(revenueInsert(db, a, a.price, todayStr(), kind));
+    }
+  }
   await db.batch(statements);
 }
 

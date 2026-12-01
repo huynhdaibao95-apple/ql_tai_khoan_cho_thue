@@ -30,7 +30,7 @@ export type CustomerSuggestion = {
 };
 
 /** Dữ liệu gửi từ form; id rỗng = tạo mới. */
-export type AccountInput = Omit<Account, "price"> & { price: string };
+export type AccountInput = Omit<Account, "price"> & { price: string; recordRevenue?: boolean };
 
 export type Config = {
   services: string;

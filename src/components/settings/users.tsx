@@ -4,13 +4,13 @@ import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { deleteUserAction, saveUserAction } from "@/app/actions";
 import { Confirm } from "@/components/confirm";
-import { control, Field, selectControl } from "@/components/field";
+import { control, Field } from "@/components/field";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Switch } from "@/components/ui/switch";
 import type { Role, UserRow } from "@/lib/types";
 import { useAction } from "@/lib/use-action";
@@ -39,10 +39,14 @@ function UserForm({ initial, onClose }: { initial: Draft; onClose: () => void })
           </Field>
           <Field label="Tên hiển thị"><Input className={control} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <Field label="Vai trò">
-            <NativeSelect className={selectControl} value={f.role} onChange={(e) => setF({ ...f, role: e.target.value as Role })}>
-              <NativeSelectOption value="staff">Nhân viên</NativeSelectOption>
-              <NativeSelectOption value="admin">Quản trị viên</NativeSelectOption>
-            </NativeSelect>
+            <SearchableSelect
+              value={f.role}
+              onValueChange={(v) => setF({ ...f, role: v as Role })}
+              options={[
+                { value: "staff", label: "Nhân viên" },
+                { value: "admin", label: "Quản trị viên" },
+              ]}
+            />
           </Field>
           <Field label={f.isNew ? "Mật khẩu (từ 6 ký tự)" : "Mật khẩu mới (bỏ trống để giữ nguyên)"}>
             <Input className={control} type="password" required={f.isNew} minLength={6} autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
