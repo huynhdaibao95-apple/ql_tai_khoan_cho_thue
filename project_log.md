@@ -30,6 +30,7 @@ Trạng thái: `Đề xuất` · `Chấp nhận` · `Thay thế` · `Bỏ`
 | 008 | Tìm kiếm tiếng Việt bằng cột chuẩn hoá | Chấp nhận |
 | 009 | Chỉ thao tác Gia hạn ghi doanh thu gia hạn | Chấp nhận |
 | 010 | Chưa mã hoá bí mật trong database | Chấp nhận, cần xem lại |
+| 011 | `pnpm build` chạy OpenNext để khớp Workers Builds | Chấp nhận |
 
 ---
 
@@ -108,6 +109,16 @@ Trạng thái: `Đề xuất` · `Chấp nhận` · `Thay thế` · `Bỏ`
 
 ---
 
+## ADR-011: `pnpm build` chạy OpenNext để khớp Workers Builds
+
+- **Ngày:** 2026-12-01 · **Trạng thái:** Chấp nhận
+- **Bối cảnh:** Workers Builds chạy `pnpm run build` rồi `npx wrangler deploy`. Khi `build` chỉ là `next build`, bước deploy báo `Could not find compiled Open Next config`.
+- **Quyết định:** Đặt script `build` là `opennextjs-cloudflare build`. Trong `open-next.config.ts` đặt `buildCommand: "pnpm exec next build"` để tránh gọi lặp.
+- **Phương án đã bỏ:** Chỉ đổi lệnh trên dashboard (cấu hình nằm ngoài repo, dễ sai).
+- **Hệ quả:** Lệnh mặc định của Cloudflare dùng được. Muốn chạy riêng Next.js thì dùng `pnpm exec next build`.
+
+---
+
 ## Nhật ký
 
 ### 2026-12-01
@@ -117,6 +128,7 @@ Trạng thái: `Đề xuất` · `Chấp nhận` · `Thay thế` · `Bỏ`
 - Xác nhận kết nối D1 và đổi `database_name` thành `ql_tai_khoan_cho_thue`.
 - Chạy migration `0001_init.sql` trên D1 production và tạo tài khoản `admin`.
 - Build thử deploy (`--dry-run`) đạt.
+- Workers Builds lỗi ở bước deploy do lệnh build mặc định; sửa theo ADR-011, đã kiểm tra build sạch ở máy.
 
 ### Việc còn lại
 
