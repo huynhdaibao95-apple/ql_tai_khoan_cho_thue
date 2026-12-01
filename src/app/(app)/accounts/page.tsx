@@ -1,6 +1,7 @@
 import { AccountList } from "@/components/accounts/account-list";
 import { AddAccount } from "@/components/accounts/add-account";
 import { Filters } from "@/components/accounts/filters";
+import { ImportCsvDialog } from "@/components/accounts/import-dialog";
 import { Pager } from "@/components/pager";
 import { todayStr } from "@/lib/date";
 import { splitList } from "@/lib/format";
@@ -35,7 +36,10 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
           <h1 className="text-xl font-bold tracking-tight">Tài khoản cho thuê</h1>
           <p className="text-sm text-muted-foreground">{list.total} tài khoản</p>
         </div>
-        <AddAccount services={services} today={today} />
+        <div className="flex items-center gap-2">
+          <ImportCsvDialog services={services} />
+          <AddAccount services={services} today={today} />
+        </div>
       </div>
       <Filters q={q} filter={filter} service={service} services={services} />
       <AccountList rows={list.rows} services={services} today={today} empty="Không tìm thấy tài khoản nào." />

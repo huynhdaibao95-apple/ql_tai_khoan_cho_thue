@@ -5,7 +5,7 @@ import { renewAccountAction } from "@/app/actions";
 import { control, Field } from "@/components/field";
 import { Segmented, segment } from "@/components/segmented";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { addMonths, fmtDate, renewBase } from "@/lib/date";
 import type { Account } from "@/lib/types";
@@ -21,13 +21,14 @@ export function RenewDialog({ account, today, onClose }: { account: Account; tod
 
   return (
     <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Gia hạn</DialogTitle>
-          <DialogDescription className="break-all">{account.service} · {account.account}</DialogDescription>
-        </DialogHeader>
+      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-md [&>button]:top-3.5 [&>button]:right-4 [&>button]:text-white [&>button]:hover:bg-white/15">
+        <div className="border-b border-primary/20 bg-primary px-6 py-4 pr-12 text-primary-foreground">
+          <DialogTitle className="text-lg font-bold">Gia hạn tài khoản</DialogTitle>
+          <DialogDescription className="truncate text-xs text-primary-foreground/80">{account.service} · {account.account}</DialogDescription>
+        </div>
         <form
-          className="grid gap-3"
+          id="renew-form"
+          className="grid flex-1 gap-3 overflow-y-auto p-6"
           onSubmit={(e) => {
             e.preventDefault();
             run(() => renewAccountAction(account.id, n, Number(amount) || 0, date), "Đã gia hạn", onClose);
@@ -50,11 +51,11 @@ export function RenewDialog({ account, today, onClose }: { account: Account; tod
             <Field label="Ngày thu"><Input className={control} type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></Field>
           </div>
           <p className="text-xs text-muted-foreground">Số tiền được ghi vào doanh thu. Nhập 0 nếu không muốn ghi nhận.</p>
-          <DialogFooter>
-            <Button type="button" variant="outline" size="lg" onClick={onClose} disabled={pending}>Huỷ</Button>
-            <Button type="submit" size="lg" disabled={pending || !valid}>{pending ? "Đang lưu..." : "Gia hạn"}</Button>
-          </DialogFooter>
         </form>
+        <div className="flex justify-end gap-2 border-t bg-muted/40 px-6 py-3.5">
+          <Button type="button" variant="outline" size="lg" className="rounded-xl" onClick={onClose} disabled={pending}>Huỷ</Button>
+          <Button type="submit" form="renew-form" size="lg" className="rounded-xl" disabled={pending || !valid}>{pending ? "Đang lưu..." : "Gia hạn"}</Button>
+        </div>
       </DialogContent>
     </Dialog>
   );

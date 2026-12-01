@@ -7,7 +7,7 @@ import { runScheduled } from "./src/lib/server/notify";
 const worker = {
   fetch: handler.fetch,
   async scheduled(controller, env, ctx) {
-    ctx.waitUntil(runScheduled(env.DB, new Date(controller.scheduledTime)));
+    ctx.waitUntil(runScheduled(env.DB, new Date(controller.scheduledTime), env.EMAIL));
   },
 } satisfies ExportedHandler<CloudflareEnv>;
 

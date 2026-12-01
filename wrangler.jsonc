@@ -15,5 +15,10 @@
     }
   ],
   // Chạy mỗi giờ; Worker tự so với "giờ gửi" (giờ Việt Nam) trong Cài đặt.
-  "triggers": { "crons": ["0 * * * *"] }
+  "triggers": { "crons": ["0 * * * *"] },
+  "send_email": [
+    {
+      "name": "EMAIL"
+    }
+  ]
 }

@@ -1,4 +1,4 @@
-/* Báo cáo hết hạn qua Email (Resend) và Zalo Bot. Chạy từ cron hoặc từ trang Cài đặt. */
+/* Báo cáo hết hạn qua Email (Cloudflare Email Routing / Resend) và Zalo Bot. Chạy từ cron hoặc từ trang Cài đặt. */
 import { daysBetween, fmtDate, hourOf, isDate, nowStr, todayStr, weekdayOf } from "../date";
 import { splitList } from "../format";
 import type { Config, LogRow } from "../types";
@@ -44,17 +44,97 @@ function composeReport(html: boolean, cfg: Config, today: string, groups: [strin
   return parts.join("\n");
 }
 
-export async function sendEmail(cfg: Config, subject: string, text: string): Promise<SendResult> {
+function composeEmailHtml(cfg: Config, today: string, groups: [string, Due[]][]) {
+  const rows = (list: Due[]) =>
+    list
+      .map((a) => {
+        const badgeColor = a.days < 0 ? "#c4281c;background:#fdeae8" : a.days === 0 ? "#8a5200;background:#fdf0d9" : "#1458c4;background:#e7f0fe";
+        const state = a.days < 0 ? `Quá hạn ${-a.days} ngày` : a.days === 0 ? "Hết hạn hôm nay" : `Còn ${a.days} ngày`;
+        return `<tr>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;font-weight:600;color:#0f1d33">${esc(a.service)}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155">${esc(a.account)}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#475569">${a.customer ? esc(a.customer) : "—"}${a.phone ? ` (${esc(a.phone)})` : ""}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155;white-space:nowrap">${fmtDate(a.end_date)}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;white-space:nowrap"><span style="display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;color:${badgeColor}">${state}</span></td>
+        </tr>`;
+      })
+      .join("");
+
+  const sections = groups
+    .filter(([, list]) => list.length > 0)
+    .map(
+      ([title, list]) => `<div style="margin-top:20px">
+        <h3 style="margin:0 0 8px;font-size:14px;color:#0f1d33">${esc(title)} (${list.length})</h3>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden">
+          <thead>
+            <tr style="background:#f8fafc;text-align:left;color:#64748b;font-size:11px;text-transform:uppercase">
+              <th style="padding:8px 12px;border-bottom:1px solid #e2e8f0">Dịch vụ</th>
+              <th style="padding:8px 12px;border-bottom:1px solid #e2e8f0">Tài khoản</th>
+              <th style="padding:8px 12px;border-bottom:1px solid #e2e8f0">Khách hàng</th>
+              <th style="padding:8px 12px;border-bottom:1px solid #e2e8f0">Hết hạn</th>
+              <th style="padding:8px 12px;border-bottom:1px solid #e2e8f0">Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody>${rows(list)}</tbody>
+        </table>
+      </div>`,
+    )
+    .join("");
+
+  return `<div style="font-family:Arial,sans-serif;max-width:720px;margin:0 auto;color:#0f1d33;line-height:1.5">
+    <div style="background:#1458c4;color:#fff;padding:16px 20px;border-radius:12px 12px 0 0">
+      <h2 style="margin:0;font-size:18px">📢 ${esc(APP_NAME)}</h2>
+      <p style="margin:4px 0 0;font-size:13px;opacity:0.9">Báo cáo nhắc hẹn gia hạn ngày ${fmtDate(today)}</p>
+    </div>
+    <div style="padding:16px 20px;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 12px 12px;background:#fff">
+      ${sections}
+      ${cfg.appUrl ? `<p style="margin:20px 0 0"><a href="${esc(cfg.appUrl)}" style="display:inline-block;padding:10px 16px;background:#1458c4;color:#fff;text-decoration:none;border-radius:8px;font-size:13px;font-weight:600">Mở trang quản lý</a></p>` : ""}
+    </div>
+  </div>`;
+}
+
+export async function sendEmail(
+  cfg: Config,
+  subject: string,
+  text: string,
+  emailBinding?: SendEmail,
+  html?: string,
+): Promise<SendResult> {
   const to = splitList(cfg.emailTo);
   if (!to.length) return { ok: false, error: "Chưa nhập email nhận thông báo" };
+  const htmlBody = html ?? `<div style="font:14px/1.6 Arial,sans-serif">${esc(text).replace(/\n/g, "<br>")}</div>`;
+
+  if (cfg.emailProvider === "cloudflare") {
+    if (!emailBinding) return { ok: false, error: "Chưa cấu hình binding EMAIL (Cloudflare Email Routing) trong Worker" };
+    if (!cfg.emailFrom || cfg.emailFrom === "onboarding@resend.dev") {
+      return { ok: false, error: "Chưa nhập Email gửi đi thuộc tên miền đã bật Cloudflare Email Routing" };
+    }
+    try {
+      await emailBinding.send({
+        from: { name: APP_NAME, email: cfg.emailFrom },
+        to: to.length === 1 ? to[0] : to,
+        subject,
+        text,
+        html: htmlBody,
+      });
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: message(e) };
+    }
+  }
+
   if (!cfg.resendApiKey) return { ok: false, error: "Chưa nhập Resend API key" };
+  if (!cfg.emailFrom) return { ok: false, error: "Chưa nhập Email gửi đi" };
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${cfg.resendApiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: cfg.emailFrom, to, subject, text,
-        html: `<div style="font:14px/1.6 Arial,sans-serif">${esc(text).replace(/\n/g, "<br>")}</div>`,
+        from: cfg.emailFrom,
+        to,
+        subject,
+        text,
+        html: htmlBody,
       }),
       signal: AbortSignal.timeout(15000),
     });
@@ -113,7 +193,7 @@ export async function sendZalo(cfg: Config, text: string): Promise<SendResult> {
 }
 
 /** force = gửi ngay từ trang Cài đặt: bỏ qua lịch tuần/tháng và dấu "đã nhắc". */
-export async function runCheck(db: D1Database, force: boolean, now = new Date()) {
+export async function runCheck(db: D1Database, force: boolean, now = new Date(), emailBinding?: SendEmail) {
   const cfg = await getConfig(db);
   const today = todayStr(now);
   const { results } = await db
@@ -151,7 +231,10 @@ export async function runCheck(db: D1Database, force: boolean, now = new Date())
   const results_: [string, SendResult][] = [];
   if (cfg.emailEnabled) {
     const subject = `[Hết hạn] ${total} tài khoản cần chú ý - ${fmtDate(today)}`;
-    results_.push(["email", await sendEmail(cfg, subject, composeReport(false, cfg, today, groups))]);
+    results_.push([
+      `email (${cfg.emailProvider})`,
+      await sendEmail(cfg, subject, composeReport(false, cfg, today, groups), emailBinding, composeEmailHtml(cfg, today, groups)),
+    ]);
   }
   if (cfg.zaloEnabled) results_.push(["zalo", await sendZalo(cfg, composeReport(true, cfg, today, groups))]);
 
@@ -174,7 +257,7 @@ export async function runCheck(db: D1Database, force: boolean, now = new Date())
 }
 
 /** Cron chạy mỗi giờ: chỉ làm việc đúng giờ đã cấu hình, mỗi ngày một lần. */
-export async function runScheduled(db: D1Database, now: Date) {
+export async function runScheduled(db: D1Database, now: Date, emailBinding?: SendEmail) {
   const cfg = await getConfig(db);
   if (hourOf(now) !== cfg.notifyHour) return;
   const claim = await db.prepare("INSERT OR IGNORE INTO cron_runs (day) VALUES (?)").bind(todayStr(now)).run();
@@ -184,7 +267,7 @@ export async function runScheduled(db: D1Database, now: Date) {
     db.prepare("DELETE FROM login_attempts WHERE expires_at < ?").bind(now.getTime()),
   ]);
   try {
-    await runCheck(db, false, now);
+    await runCheck(db, false, now, emailBinding);
   } catch (e) {
     await appendLog(db, "report", "-", "LỖI", message(e));
     throw e;

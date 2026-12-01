@@ -7,7 +7,7 @@ import { fmtDate, nowStr } from "@/lib/date";
 import * as accounts from "@/lib/server/accounts";
 import * as auth from "@/lib/server/auth";
 import { sanitizeConfig, setConfig } from "@/lib/server/config";
-import { getDb } from "@/lib/server/db";
+import { getDb, getEmail } from "@/lib/server/db";
 import * as notify from "@/lib/server/notify";
 import * as users from "@/lib/server/users";
 
@@ -58,6 +58,13 @@ export async function deleteAccountAction(id: string) {
   return run(null, () => accounts.deleteAccount(getDb(), id));
 }
 
+export async function importAccountsAction(csvText: string, defaultService: string, months: number) {
+  return run(null, async () => {
+    const res = await accounts.importAccountsCsv(getDb(), csvText, defaultService, months);
+    return `Đã nhập ${res.imported} tài khoản${res.skipped ? ` (bỏ qua ${res.skipped} trùng lặp)` : ""}`;
+  });
+}
+
 export async function saveConfigAction(cfg: Config) {
   return run("admin", () => setConfig(getDb(), sanitizeConfig(cfg)));
 }
@@ -66,8 +73,11 @@ export async function testNotifyAction(channel: "email" | "zalo", draft: Config)
   return run("admin", async () => {
     const cfg = sanitizeConfig(draft);
     const text = `✅ Tin nhắn thử từ ${notify.APP_NAME} - ${nowStr()}`;
-    const r = channel === "email" ? await notify.sendEmail(cfg, `[Thử] ${notify.APP_NAME}`, text) : await notify.sendZalo(cfg, text);
-    await notify.appendLog(getDb(), "test", channel, r.ok ? "OK" : "LỖI", r.ok ? "Gửi thử thành công" : r.error);
+    const r =
+      channel === "email"
+        ? await notify.sendEmail(cfg, `[Thử] ${notify.APP_NAME}`, text, getEmail())
+        : await notify.sendZalo(cfg, text);
+    await notify.appendLog(getDb(), "test", channel === "email" ? `email (${cfg.emailProvider})` : channel, r.ok ? "OK" : "LỖI", r.ok ? "Gửi thử thành công" : r.error);
     if (!r.ok) throw new Error(r.error);
     return channel === "email" ? "Đã gửi email thử" : "Đã gửi tin Zalo thử";
   });
@@ -75,7 +85,7 @@ export async function testNotifyAction(channel: "email" | "zalo", draft: Config)
 
 export async function runCheckAction() {
   return run("admin", async () => {
-    const r = await notify.runCheck(getDb(), true);
+    const r = await notify.runCheck(getDb(), true, new Date(), getEmail());
     if (!r.ok) throw new Error(r.error);
     return r.message;
   });

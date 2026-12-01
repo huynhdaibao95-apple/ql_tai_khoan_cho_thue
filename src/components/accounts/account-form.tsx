@@ -5,7 +5,7 @@ import { saveAccountAction } from "@/app/actions";
 import { control, Field, selectControl } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -47,13 +47,14 @@ export function AccountForm({ account, services, today, onClose }: {
 
   return (
     <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{isNew ? "Thêm tài khoản" : "Sửa tài khoản"}</DialogTitle>
-          <DialogDescription>Các ô có dấu * là bắt buộc.</DialogDescription>
-        </DialogHeader>
+      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-2xl [&>button]:top-3.5 [&>button]:right-4 [&>button]:text-white [&>button]:hover:bg-white/15">
+        <div className="border-b border-primary/20 bg-primary px-6 py-4 pr-12 text-primary-foreground">
+          <DialogTitle className="text-lg font-bold">{isNew ? "Thêm tài khoản" : "Sửa tài khoản"}</DialogTitle>
+          <DialogDescription className="text-xs text-primary-foreground/80">Các ô có dấu * là bắt buộc.</DialogDescription>
+        </div>
         <form
-          className="grid gap-3 sm:grid-cols-2"
+          id="account-form"
+          className="grid flex-1 gap-3 overflow-y-auto p-6 sm:grid-cols-2"
           onSubmit={(e) => {
             e.preventDefault();
             run(() => saveAccountAction(f), "Đã lưu tài khoản", onClose);
@@ -123,11 +124,11 @@ export function AccountForm({ account, services, today, onClose }: {
             <Checkbox checked={f.status === "cancelled"} onCheckedChange={(v) => set("status", v === true ? "cancelled" : "active")} />
             Đã huỷ / ngừng cho thuê (không nhắc hạn)
           </Label>
-          <DialogFooter className="sm:col-span-2">
-            <Button type="button" variant="outline" size="lg" onClick={onClose} disabled={pending}>Huỷ</Button>
-            <Button type="submit" size="lg" disabled={pending}>{pending ? "Đang lưu..." : "Lưu tài khoản"}</Button>
-          </DialogFooter>
         </form>
+        <div className="flex justify-end gap-2 border-t bg-muted/40 px-6 py-3.5">
+          <Button type="button" variant="outline" size="lg" className="rounded-xl" onClick={onClose} disabled={pending}>Huỷ</Button>
+          <Button type="submit" form="account-form" size="lg" className="rounded-xl" disabled={pending}>{pending ? "Đang lưu..." : "Lưu tài khoản"}</Button>
+        </div>
       </DialogContent>
     </Dialog>
   );

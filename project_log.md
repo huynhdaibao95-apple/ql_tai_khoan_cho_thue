@@ -129,12 +129,14 @@ Trạng thái: `Đề xuất` · `Chấp nhận` · `Thay thế` · `Bỏ`
 - Chạy migration `0001_init.sql` trên D1 production và tạo tài khoản `admin`.
 - Build thử deploy (`--dry-run`) đạt.
 - Workers Builds lỗi ở bước deploy do lệnh build mặc định; sửa theo ADR-011, đã kiểm tra build sạch ở máy.
+- Nhập 16 tài khoản từ file CSV vào D1 production. Hạn = ngày đăng ký + 12 tháng. File không có dịch vụ nên 14 tài khoản để "Chưa phân loại"; không có giá nên không ghi doanh thu. Id dạng `csv-20261201-NN`.
 
 ### Việc còn lại
 
 - [ ] Deploy lần đầu (`pnpm run deploy`)
 - [ ] Đổi mật khẩu `admin`
-- [ ] Nhập dữ liệu từ Google Sheet
+- [x] Nhập danh sách tài khoản ban đầu
+- [ ] Bổ sung dịch vụ, giá, khách hàng cho các tài khoản đã nhập
 - [ ] Cấu hình và gửi thử Email, Zalo
 - [ ] Tắt trigger của Apps Script cũ sau khi chuyển xong
 - [ ] Commit mã nguồn vào git

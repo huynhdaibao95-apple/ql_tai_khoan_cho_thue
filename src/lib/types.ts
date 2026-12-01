@@ -32,6 +32,7 @@ export type Config = {
   monthlyEnabled: boolean;
   monthlyDay: number;
   emailEnabled: boolean;
+  emailProvider: "cloudflare" | "resend";
   emailTo: string;
   emailFrom: string;
   resendApiKey: string;

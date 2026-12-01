@@ -78,14 +78,45 @@ export function ConfigForm({ initial }: { initial: Config }) {
         </div>
       </Section>
 
-      <Section title="Email" note="Gửi qua dịch vụ Resend. Địa chỉ onboarding@resend.dev chỉ gửi được tới email chủ tài khoản Resend.">
+      <Section
+        title="Email nhắc hẹn"
+        note={
+          cfg.emailProvider === "cloudflare"
+            ? "Gửi qua Cloudflare Email Routing (miễn phí). Email nhận phải được xác minh trong Email Routing > Destination addresses, và Email gửi phải thuộc tên miền đã bật Email Routing."
+            : "Gửi qua Resend API. Địa chỉ onboarding@resend.dev chỉ gửi được tới email chủ tài khoản Resend."
+        }
+      >
         {toggle("emailEnabled", "Bật thông báo qua email")}
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Email nhận (nhiều email cách nhau dấu phẩy)" className="sm:col-span-2"><Input className={control} {...bind("emailTo")} /></Field>
-          <Field label="Resend API key"><Input className={control} type="password" autoComplete="off" placeholder="re_..." {...bind("resendApiKey")} /></Field>
-          <Field label="Email gửi đi"><Input className={control} {...bind("emailFrom")} /></Field>
+          <Field label="Kênh gửi email">
+            <NativeSelect
+              className={selectControl}
+              value={cfg.emailProvider}
+              onChange={(e) => set("emailProvider", e.target.value === "resend" ? "resend" : "cloudflare")}
+            >
+              <NativeSelectOption value="cloudflare">Cloudflare Email Routing (Khuyên dùng)</NativeSelectOption>
+              <NativeSelectOption value="resend">Resend API</NativeSelectOption>
+            </NativeSelect>
+          </Field>
+          <Field label={cfg.emailProvider === "cloudflare" ? "Email gửi đi (thuộc domain Cloudflare)" : "Email gửi đi"}>
+            <Input
+              className={control}
+              placeholder={cfg.emailProvider === "cloudflare" ? "nhac-han@ten-mien-cua-ban.com" : "onboarding@resend.dev"}
+              {...bind("emailFrom")}
+            />
+          </Field>
+          <Field label="Email nhận (nhiều email cách nhau dấu phẩy)" className="sm:col-span-2">
+            <Input className={control} placeholder="huynhdaibao95@gmail.com" {...bind("emailTo")} />
+          </Field>
+          {cfg.emailProvider === "resend" && (
+            <Field label="Resend API key" className="sm:col-span-2">
+              <Input className={control} type="password" autoComplete="off" placeholder="re_..." {...bind("resendApiKey")} />
+            </Field>
+          )}
         </div>
-        <Button type="button" variant="outline" size="lg" className="w-fit" disabled={pending} onClick={() => run(() => testNotifyAction("email", cfg))}>Gửi thử email</Button>
+        <Button type="button" variant="outline" size="lg" className="w-fit rounded-xl" disabled={pending} onClick={() => run(() => testNotifyAction("email", cfg))}>
+          Gửi thử email
+        </Button>
       </Section>
 
       <Section title="Zalo Bot">

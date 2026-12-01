@@ -157,3 +157,99 @@ export async function renewAccount(db: D1Database, id: string, months: number, a
 export async function deleteAccount(db: D1Database, id: string) {
   await db.prepare("DELETE FROM accounts WHERE id = ?").bind(id).run();
 }
+
+function parseCsvLines(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  const s = text.replace(/^\uFEFF/, "");
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (quoted) {
+      if (c !== '"') cell += c;
+      else if (s[i + 1] === '"') { cell += '"'; i++; }
+      else quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") { row.push(cell.trim()); cell = ""; }
+    else if (c === "\n") { row.push(cell.trim()); rows.push(row); row = []; cell = ""; }
+    else if (c !== "\r") cell += c;
+  }
+  if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
+  return rows.filter((r) => r.some((v) => v !== ""));
+}
+
+function parseDateFlex(raw: string): string {
+  const s = raw.trim();
+  if (!s) return "";
+  const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (iso) return `${iso[1]}-${iso[2].padStart(2, "0")}-${iso[3].padStart(2, "0")}`;
+  const vn = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (vn) return `${vn[3]}-${vn[2].padStart(2, "0")}-${vn[1].padStart(2, "0")}`;
+  return "";
+}
+
+function detectService(account: string, fallback: string) {
+  const low = normalize(account);
+  if (low.includes("capcut")) return "Capcut";
+  if (low.includes("chatgpt")) return "ChatGPT";
+  if (low.includes("ms365") || low.includes("office")) return "MS365";
+  if (low.includes("google ai")) return "Google AI Pro";
+  return fallback;
+}
+
+export async function importAccountsCsv(
+  db: D1Database,
+  csvText: string,
+  defaultService = "Chưa phân loại",
+  months = 12,
+) {
+  const rows = parseCsvLines(csvText);
+  if (rows.length < 2) throw new Error("CSV cần có dòng tiêu đề và ít nhất 1 dòng dữ liệu");
+  const headers = rows[0].map((h) => normalize(h));
+  const col = (...names: string[]) => headers.findIndex((h) => names.some((n) => h === n || h.includes(n)));
+
+  const iAcc = col("tai khoan", "account");
+  const iService = col("dich vu", "service");
+  const iStart = col("ngay dang ky", "ngay bat dau", "startdate", "start_date");
+  const iEnd = col("ngay het han", "enddate", "end_date");
+  const iNote = col("ghi chu", "note");
+  const iCustomer = col("khach hang", "customer");
+  const iPhone = col("sdt", "so dien thoai", "phone");
+  if (iAcc < 0) throw new Error("Không tìm thấy cột 'Tài khoản' hoặc 'account' trong CSV");
+
+  const existing = await db.prepare("SELECT account, start_date FROM accounts").all<{ account: string; start_date: string }>();
+  const seen = new Set(existing.results.map((r) => `${r.account.toLowerCase()}|${r.start_date}`));
+  const today = todayStr();
+  const safeMonths = Math.min(120, Math.max(1, Math.trunc(months) || 12));
+  const stmt = db.prepare(
+    `INSERT INTO accounts (${FIELDS}, updated_at, search_text) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17)`,
+  );
+
+  const batch: D1PreparedStatement[] = [];
+  let skipped = 0;
+  for (const r of rows.slice(1)) {
+    const account = (r[iAcc] ?? "").slice(0, 200);
+    if (!account) continue;
+    const startDate = iStart >= 0 ? parseDateFlex(r[iStart] ?? "") : today;
+    const endRaw = iEnd >= 0 ? parseDateFlex(r[iEnd] ?? "") : "";
+    const endDate = endRaw || (isDate(startDate) ? addMonths(startDate, safeMonths) : addMonths(today, safeMonths));
+    const key = `${account.toLowerCase()}|${startDate}`;
+    if (seen.has(key)) { skipped++; continue; }
+    seen.add(key);
+
+    const service = (iService >= 0 && r[iService]) ? r[iService].slice(0, 40) : detectService(account, defaultService);
+    const customer = iCustomer >= 0 ? (r[iCustomer] ?? "").slice(0, 200) : "";
+    const phone = iPhone >= 0 ? (r[iPhone] ?? "").slice(0, 50) : "";
+    const note = iNote >= 0 ? (r[iNote] ?? "").slice(0, 2000) : "";
+    const search = searchTextOf({ service, account, customer, phone, email: "", fb: "", note });
+    batch.push(
+      stmt.bind(
+        crypto.randomUUID(), service, account, "", customer, phone, "", "", "",
+        startDate, endDate, null, "active", note, "", nowStr(), search,
+      ),
+    );
+  }
+  if (batch.length) await db.batch(batch);
+  return { imported: batch.length, skipped };
+}
