@@ -18,6 +18,7 @@ export type Account = {
   price: number | null;
   status: "active" | "cancelled";
   note: string;
+  cycleMonths?: number | null;
 };
 
 /** Dữ liệu gửi từ form; id rỗng = tạo mới. */

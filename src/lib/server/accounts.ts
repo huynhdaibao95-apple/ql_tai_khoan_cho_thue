@@ -1,16 +1,21 @@
-import { addDays, addMonths, isDate, nowStr, renewBase, todayStr } from "../date";
+import { addDays, addMonths, cycleMonthsOf, isDate, nowStr, renewBase, todayStr } from "../date";
 import { normalize } from "../format";
 import type { Account, AccountFilter, AccountInput } from "../types";
 
-type Row = Omit<Account, "startDate" | "endDate"> & { start_date: string; end_date: string; last_notified: string };
+type Row = Omit<Account, "startDate" | "endDate" | "cycleMonths"> & {
+  start_date: string;
+  end_date: string;
+  last_notified: string;
+  cycle_months: number | null;
+};
 
 const FIELDS =
-  "id, service, account, password, customer, phone, email, zalo, fb, start_date, end_date, price, status, note, last_notified";
+  "id, service, account, password, customer, phone, email, zalo, fb, start_date, end_date, price, status, note, last_notified, cycle_months";
 
 const toAccount = (r: Row): Account => ({
   id: r.id, service: r.service, account: r.account, password: r.password, customer: r.customer,
   phone: r.phone, email: r.email, zalo: r.zalo, fb: r.fb, startDate: r.start_date, endDate: r.end_date,
-  price: r.price, status: r.status, note: r.note,
+  price: r.price, status: r.status, note: r.note, cycleMonths: r.cycle_months,
 });
 
 export const searchTextOf = (a: Pick<Account, "service" | "account" | "customer" | "phone" | "email" | "fb" | "note">) =>
@@ -120,16 +125,20 @@ export async function saveAccount(db: D1Database, input: AccountInput) {
 
   // đổi hạn -> nhắc lại từ đầu
   const lastNotified = old && old.end_date === a.endDate ? old.last_notified : "";
+  const cycleMonths =
+    old && old.start_date === a.startDate && old.end_date === a.endDate
+      ? old.cycle_months
+      : cycleMonthsOf(a.startDate, a.endDate, input.cycleMonths);
   const statements = [
     db
       .prepare(
-        `INSERT INTO accounts (${FIELDS}, updated_at, search_text) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17)
+        `INSERT INTO accounts (${FIELDS}, updated_at, search_text) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18)
          ON CONFLICT (id) DO UPDATE SET service=?2, account=?3, password=?4, customer=?5, phone=?6, email=?7, zalo=?8, fb=?9,
-           start_date=?10, end_date=?11, price=?12, status=?13, note=?14, last_notified=?15, updated_at=?16, search_text=?17`,
+           start_date=?10, end_date=?11, price=?12, status=?13, note=?14, last_notified=?15, cycle_months=?16, updated_at=?17, search_text=?18`,
       )
       .bind(
         a.id, a.service, a.account, a.password, a.customer, a.phone, a.email, a.zalo, a.fb,
-        a.startDate, a.endDate, a.price, a.status, a.note, lastNotified, nowStr(), searchTextOf(a),
+        a.startDate, a.endDate, a.price, a.status, a.note, lastNotified, cycleMonths, nowStr(), searchTextOf(a),
       ),
   ];
   // bán mới: doanh thu tính theo ngày bắt đầu
@@ -146,8 +155,8 @@ export async function renewAccount(db: D1Database, id: string, months: number, a
   const endDate = addMonths(renewBase(a.endDate, todayStr()), months);
   const statements = [
     db
-      .prepare("UPDATE accounts SET end_date = ?, status = 'active', last_notified = '', updated_at = ? WHERE id = ?")
-      .bind(endDate, nowStr(), id),
+      .prepare("UPDATE accounts SET end_date = ?, status = 'active', last_notified = '', cycle_months = ?, updated_at = ? WHERE id = ?")
+      .bind(endDate, months, nowStr(), id),
   ];
   if (money > 0) statements.push(revenueInsert(db, a, money, isDate(date) ? date : todayStr(), "renew"));
   await db.batch(statements);
@@ -223,7 +232,7 @@ export async function importAccountsCsv(
   const today = todayStr();
   const safeMonths = Math.min(120, Math.max(1, Math.trunc(months) || 12));
   const stmt = db.prepare(
-    `INSERT INTO accounts (${FIELDS}, updated_at, search_text) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17)`,
+    `INSERT INTO accounts (${FIELDS}, updated_at, search_text) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18)`,
   );
 
   const batch: D1PreparedStatement[] = [];
@@ -243,10 +252,11 @@ export async function importAccountsCsv(
     const phone = iPhone >= 0 ? (r[iPhone] ?? "").slice(0, 50) : "";
     const note = iNote >= 0 ? (r[iNote] ?? "").slice(0, 2000) : "";
     const search = searchTextOf({ service, account, customer, phone, email: "", fb: "", note });
+    const cycleMonths = cycleMonthsOf(startDate, endDate);
     batch.push(
       stmt.bind(
         crypto.randomUUID(), service, account, "", customer, phone, "", "", "",
-        startDate, endDate, null, "active", note, "", nowStr(), search,
+        startDate, endDate, null, "active", note, "", cycleMonths, nowStr(), search,
       ),
     );
   }

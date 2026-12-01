@@ -39,6 +39,18 @@ export const fmtDate = (s: string) => (isDate(s) ? `${s.slice(8, 10)}/${s.slice(
 /** Gia hạn cộng vào hạn cũ nếu còn hạn, ngược lại tính từ hôm nay. */
 export const renewBase = (endDate: string, today: string) => (isDate(endDate) && endDate >= today ? endDate : today);
 
+/** Ước lượng số tháng chu kỳ từ ngày bắt đầu và ngày hết hạn (mặc định 1 tháng). */
+export function cycleMonthsOf(startDate: string, endDate: string, saved?: number | null): number {
+  if (saved && Number.isInteger(saved) && saved >= 1 && saved <= 120) return saved;
+  if (!isDate(startDate) || !isDate(endDate) || endDate <= startDate) return 1;
+  const [y1, m1, d1] = startDate.split("-").map(Number);
+  const [y2, m2, d2] = endDate.split("-").map(Number);
+  let months = (y2 - y1) * 12 + (m2 - m1);
+  if (d2 - d1 >= 25) months += 1;
+  else if (d1 - d2 >= 25) months -= 1;
+  return Math.min(120, Math.max(1, months));
+}
+
 export type RangePreset = "today" | "7d" | "month" | "lastmonth" | "quarter" | "year" | "all";
 
 export function rangeOf(p: RangePreset, today: string): [string, string] {

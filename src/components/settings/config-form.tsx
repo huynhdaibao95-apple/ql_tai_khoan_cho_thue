@@ -5,6 +5,7 @@ import { useState } from "react";
 import { runCheckAction, saveConfigAction, testNotifyAction } from "@/app/actions";
 import { control, Field, selectControl } from "@/components/field";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -17,13 +18,13 @@ const DAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", 
 
 function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-3 rounded-2xl border bg-card p-4">
+    <Card className="grid gap-3 p-5 lg:p-6">
       <div>
-        <h2 className="font-semibold">{title}</h2>
-        {note && <p className="text-sm text-muted-foreground">{note}</p>}
+        <h2 className="font-lexend text-base font-semibold">{title}</h2>
+        {note && <p className="mt-1 text-sm text-muted-foreground">{note}</p>}
       </div>
       {children}
-    </section>
+    </Card>
   );
 }
 

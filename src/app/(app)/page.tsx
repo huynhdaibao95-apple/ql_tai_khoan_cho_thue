@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AccountList } from "@/components/accounts/account-list";
 import { AddAccount } from "@/components/accounts/add-account";
 import { Pager } from "@/components/pager";
+import { Card } from "@/components/ui/card";
 import { fmtDate, todayStr } from "@/lib/date";
 import { money, splitList } from "@/lib/format";
 import { accountStats, listAccounts, usedServices } from "@/lib/server/accounts";
@@ -24,47 +25,72 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const today = todayStr();
 
   const cards = [
-    { key: "expired", label: "Đã quá hạn", color: "text-destructive", bg: "bg-danger-soft/50 border-destructive/20", icon: AlertCircleIcon },
-    { key: "week", label: "Trong 7 ngày", color: "text-warning", bg: "bg-warning-soft/50 border-warning/20", icon: ClockIcon },
-    { key: "month8", label: "Từ 8 đến 30 ngày", color: "text-primary", bg: "bg-accent/60 border-primary/20", icon: CalendarClockIcon },
+    {
+      key: "expired",
+      label: "Đã quá hạn",
+      color: "text-destructive",
+      iconBox: "bg-danger-soft text-destructive",
+      activeRing: "border-destructive ring-1 ring-destructive/30",
+      icon: AlertCircleIcon,
+    },
+    {
+      key: "week",
+      label: "Trong 7 ngày",
+      color: "text-warning",
+      iconBox: "bg-warning-soft text-warning",
+      activeRing: "border-warning ring-1 ring-warning/30",
+      icon: ClockIcon,
+    },
+    {
+      key: "month8",
+      label: "Từ 8 đến 30 ngày",
+      color: "text-primary",
+      iconBox: "bg-accent text-primary",
+      activeRing: "border-primary ring-1 ring-primary/30",
+      icon: CalendarClockIcon,
+    },
   ] as const;
 
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight">Tổng quan</h1>
+          <h1 className="font-lexend text-xl font-bold tracking-tight text-foreground">Tổng quan</h1>
           <p className="text-sm text-muted-foreground">
-            {fmtDate(today)} · <span className="font-medium text-foreground">{stats.active}</span> đang cho thuê
-            {stats.value > 0 ? <> · tổng giá trị <span className="font-medium text-foreground tabular-nums">{money(stats.value)}</span></> : null}
+            {fmtDate(today)} · <span className="font-lexend font-semibold text-foreground tabular-nums">{stats.active}</span> đang cho thuê
+            {stats.value > 0 ? (
+              <> · tổng giá trị <span className="font-lexend font-semibold text-foreground tabular-nums">{money(stats.value)}</span></>
+            ) : null}
           </p>
         </div>
         <AddAccount services={services} today={today} />
       </div>
-      <nav aria-label="Nhóm hết hạn" className="grid grid-cols-3 gap-2.5 sm:gap-3">
+
+      <nav aria-label="Nhóm hết hạn" className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:gap-4">
         {cards.map((c) => {
           const Icon = c.icon;
           const active = tab === c.key;
           return (
-            <Link
-              key={c.key}
-              href={`/?tab=${c.key}`}
-              scroll={false}
-              aria-current={active ? "true" : undefined}
-              className={cn(
-                "grid content-start gap-2 rounded-2xl border bg-card p-3.5 shadow-xs transition-all sm:p-4",
-                active ? `${c.bg} ring-1 ring-primary` : "hover:border-input hover:bg-muted/25",
-              )}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className={cn("text-2xl font-bold tabular-nums", c.color)}>{stats[c.key]}</span>
-                <Icon className={cn("hidden size-5 sm:block", c.color)} />
-              </div>
-              <span className="text-xs font-medium text-muted-foreground">{c.label}</span>
+            <Link key={c.key} href={`/?tab=${c.key}`} scroll={false} aria-current={active ? "true" : undefined}>
+              <Card
+                className={cn(
+                  "flex items-center justify-between gap-3 p-4 transition-colors lg:p-5",
+                  active ? c.activeRing : "hover:bg-muted/30",
+                )}
+              >
+                <div className="grid gap-1">
+                  <span className="text-xs font-medium text-muted-foreground">{c.label}</span>
+                  <span className={cn("font-lexend text-2xl font-bold tabular-nums", c.color)}>{stats[c.key]}</span>
+                </div>
+                <div className={cn("grid size-11 shrink-0 place-items-center rounded-xl", c.iconBox)}>
+                  <Icon className="size-5" />
+                </div>
+              </Card>
             </Link>
           );
         })}
       </nav>
+
       <AccountList rows={list.rows} services={services} today={today} empty="Không có tài khoản nào trong nhóm này." />
       <Pager page={list.page} pages={list.pages} total={list.total} href={(p) => `/?tab=${tab}&page=${p}`} />
     </>

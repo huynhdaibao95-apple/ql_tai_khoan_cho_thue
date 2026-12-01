@@ -1,9 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro } from "next/font/google";
+import { Inter, Lexend_Deca } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
-const font = Be_Vietnam_Pro({ variable: "--font-sans", subsets: ["latin", "vietnamese"], weight: ["400", "500", "600", "700"] });
+const inter = Inter({
+  variable: "--font-sans",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const lexend = Lexend_Deca({
+  variable: "--font-lexend",
+  subsets: ["latin", "vietnamese"],
+  weight: ["500", "600", "700"],
+});
 
 export const metadata: Metadata = {
   title: "Quản Lý Tài Khoản Thuê",
@@ -12,11 +22,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#1458c4" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#3872fa" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" className={`${font.variable} antialiased`}>
+    <html lang="vi" className={`${inter.variable} ${lexend.variable} antialiased`}>
       <body className="min-h-dvh">
         {children}
         <Toaster position="top-center" richColors />

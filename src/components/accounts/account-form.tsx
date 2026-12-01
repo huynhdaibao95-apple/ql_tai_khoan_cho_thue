@@ -34,7 +34,7 @@ export function AccountForm({ account, services, today, onClose }: {
   const { pending, run } = useAction();
 
   const set = <K extends keyof AccountInput>(k: K, v: AccountInput[K]) => setF((s) => ({ ...s, [k]: v }));
-  const bind = (k: Exclude<keyof AccountInput, "status">) => ({
+  const bind = (k: Exclude<keyof AccountInput, "status" | "cycleMonths">) => ({
     value: f[k],
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(k, e.target.value),
   });
