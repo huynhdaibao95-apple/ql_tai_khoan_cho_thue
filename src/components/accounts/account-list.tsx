@@ -18,7 +18,7 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cycleMonthsOf, fmtDate } from "@/lib/date";
 import { money, statusOf } from "@/lib/format";
-import type { Account } from "@/lib/types";
+import type { Account, CustomerSuggestion } from "@/lib/types";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import { AccountForm } from "./account-form";
@@ -36,8 +36,8 @@ async function copy(text: string, what: string) {
 
 type Open = { type: "edit" | "renew" | "delete"; account: Account } | null;
 
-export function AccountList({ rows, services, today, empty }: {
-  rows: Account[]; services: string[]; today: string; empty: string;
+export function AccountList({ rows, services, customers = [], today, empty }: {
+  rows: Account[]; services: string[]; customers?: CustomerSuggestion[]; today: string; empty: string;
 }) {
   const [open, setOpen] = useState<Open>(null);
   const { pending, run } = useAction();
@@ -201,7 +201,7 @@ export function AccountList({ rows, services, today, empty }: {
         </Table>
       </Card>
 
-      {open?.type === "edit" && <AccountForm account={open.account} services={services} today={today} onClose={close} />}
+      {open?.type === "edit" && <AccountForm account={open.account} services={services} customers={customers} today={today} onClose={close} />}
       {open?.type === "renew" && <RenewDialog account={open.account} today={today} onClose={close} />}
       {open?.type === "delete" && (
         <Confirm

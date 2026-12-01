@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { saveAccountAction } from "@/app/actions";
-import { control, Field, selectControl } from "@/components/field";
+import { control, Field, MoneyInput, selectControl } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -11,13 +11,14 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { addMonths, isDate, renewBase } from "@/lib/date";
-import type { Account, AccountInput } from "@/lib/types";
+import { normalize } from "@/lib/format";
+import type { Account, AccountInput, CustomerSuggestion } from "@/lib/types";
 import { useAction } from "@/lib/use-action";
 
 const OTHER = "__other__";
 
-export function AccountForm({ account, services, today, onClose }: {
-  account?: Account; services: string[]; today: string; onClose: () => void;
+export function AccountForm({ account, services, customers = [], today, onClose }: {
+  account?: Account; services: string[]; customers?: CustomerSuggestion[]; today: string; onClose: () => void;
 }) {
   const isNew = !account;
   const [f, setF] = useState<AccountInput>(() =>
@@ -31,7 +32,29 @@ export function AccountForm({ account, services, today, onClose }: {
   const [custom, setCustom] = useState(() => !services.includes(f.service));
   // tài khoản mới: hạn tự theo ngày bắt đầu cho tới khi người dùng tự chỉnh
   const [endTouched, setEndTouched] = useState(!isNew);
+  const [showCustomers, setShowCustomers] = useState(false);
   const { pending, run } = useAction();
+
+  const matches = useMemo(() => {
+    if (!customers.length) return [];
+    const q = normalize(f.customer);
+    const list = q
+      ? customers.filter((c) => normalize(c.customer).includes(q) || normalize(c.zalo).includes(q) || c.phone.includes(q))
+      : customers;
+    return list.slice(0, 8);
+  }, [customers, f.customer]);
+
+  const pickCustomer = (c: CustomerSuggestion) => {
+    setF((s) => ({
+      ...s,
+      customer: c.customer,
+      phone: s.phone || c.phone,
+      email: s.email || c.email,
+      zalo: s.zalo || c.zalo,
+      fb: s.fb || c.fb,
+    }));
+    setShowCustomers(false);
+  };
 
   const set = <K extends keyof AccountInput>(k: K, v: AccountInput[K]) => setF((s) => ({ ...s, [k]: v }));
   const bind = (k: Exclude<keyof AccountInput, "status" | "cycleMonths">) => ({
@@ -79,8 +102,47 @@ export function AccountForm({ account, services, today, onClose }: {
           </div>
           <Field label="Tài khoản đăng nhập *"><Input className={control} required autoComplete="off" autoCapitalize="off" {...bind("account")} /></Field>
           <Field label="Mật khẩu"><Input className={control} autoComplete="off" autoCapitalize="off" {...bind("password")} /></Field>
-          <Field label="Giá thuê (đ)"><Input className={control} type="number" inputMode="numeric" min={0} {...bind("price")} /></Field>
-          <Field label="Khách hàng"><Input className={control} {...bind("customer")} /></Field>
+          <Field label="Giá thuê (đ)">
+            <MoneyInput value={f.price} onValueChange={(v) => set("price", v)} />
+          </Field>
+          <div className="relative">
+            <Field label="Khách hàng">
+              <Input
+                className={control}
+                autoComplete="off"
+                placeholder="Nhập hoặc chọn khách đã có..."
+                value={f.customer}
+                onFocus={() => setShowCustomers(true)}
+                onBlur={() => setTimeout(() => setShowCustomers(false), 120)}
+                onChange={(e) => {
+                  set("customer", e.target.value);
+                  setShowCustomers(true);
+                }}
+              />
+            </Field>
+            {showCustomers && matches.length > 0 && (
+              <ul className="absolute z-20 mt-1 max-h-52 w-full overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-lg">
+                {matches.map((c) => {
+                  const sub = [c.phone, c.zalo !== c.customer ? c.zalo : "", c.email].filter(Boolean).join(" · ");
+                  return (
+                    <li key={c.customer}>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          pickCustomer(c);
+                        }}
+                        className="grid w-full rounded-md px-2.5 py-2 text-start text-sm transition-colors hover:bg-muted"
+                      >
+                        <span className="truncate font-medium text-foreground">{c.customer}</span>
+                        {sub && <span className="truncate text-xs text-muted-foreground">{sub}</span>}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
           <Field label="Số điện thoại"><Input className={control} type="tel" {...bind("phone")} /></Field>
           <Field label="Email khách"><Input className={control} inputMode="email" {...bind("email")} /></Field>
           <Field label="Zalo khách"><Input className={control} {...bind("zalo")} /></Field>

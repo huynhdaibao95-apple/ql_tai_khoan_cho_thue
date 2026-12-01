@@ -21,6 +21,14 @@ export type Account = {
   cycleMonths?: number | null;
 };
 
+export type CustomerSuggestion = {
+  customer: string;
+  phone: string;
+  email: string;
+  zalo: string;
+  fb: string;
+};
+
 /** Dữ liệu gửi từ form; id rỗng = tạo mới. */
 export type AccountInput = Omit<Account, "price"> & { price: string };
 

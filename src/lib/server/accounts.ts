@@ -1,6 +1,6 @@
 import { addDays, addMonths, cycleMonthsOf, isDate, nowStr, renewBase, todayStr } from "../date";
 import { normalize } from "../format";
-import type { Account, AccountFilter, AccountInput } from "../types";
+import type { Account, AccountFilter, AccountInput, CustomerSuggestion } from "../types";
 
 type Row = Omit<Account, "startDate" | "endDate" | "cycleMonths"> & {
   start_date: string;
@@ -81,6 +81,30 @@ export async function accountStats(db: D1Database) {
 export async function usedServices(db: D1Database) {
   const { results } = await db.prepare("SELECT DISTINCT service FROM accounts ORDER BY service").all<{ service: string }>();
   return results.map((r) => r.service);
+}
+
+export async function listCustomers(db: D1Database): Promise<CustomerSuggestion[]> {
+  const { results } = await db
+    .prepare("SELECT customer, phone, email, zalo, fb FROM accounts WHERE trim(customer) <> '' ORDER BY updated_at DESC, customer")
+    .all<CustomerSuggestion>();
+  const map = new Map<string, CustomerSuggestion>();
+  for (const r of results) {
+    const key = normalize(r.customer);
+    if (!key) continue;
+    const prev = map.get(key);
+    if (!prev) {
+      map.set(key, r);
+    } else {
+      map.set(key, {
+        customer: prev.customer,
+        phone: prev.phone || r.phone,
+        email: prev.email || r.email,
+        zalo: prev.zalo || r.zalo,
+        fb: prev.fb || r.fb,
+      });
+    }
+  }
+  return [...map.values()].sort((a, b) => a.customer.localeCompare(b.customer, "vi"));
 }
 
 function revenueInsert(db: D1Database, a: Account, amount: number, date: string, type: "new" | "renew") {

@@ -5,7 +5,7 @@ import { ImportCsvDialog } from "@/components/accounts/import-dialog";
 import { Pager } from "@/components/pager";
 import { todayStr } from "@/lib/date";
 import { splitList } from "@/lib/format";
-import { listAccounts, usedServices } from "@/lib/server/accounts";
+import { listAccounts, listCustomers, usedServices } from "@/lib/server/accounts";
 import { requireUser } from "@/lib/server/auth";
 import { getConfig } from "@/lib/server/config";
 import { getDb } from "@/lib/server/db";
@@ -20,10 +20,11 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
   const filter = String(sp.filter ?? "all") as AccountFilter;
   const service = String(sp.service ?? "");
   const db = getDb();
-  const [list, cfg, used] = await Promise.all([
+  const [list, cfg, used, customers] = await Promise.all([
     listAccounts(db, { q, filter, service, page: Number(sp.page) || 1 }),
     getConfig(db),
     usedServices(db),
+    listCustomers(db),
   ]);
   const services = [...new Set([...splitList(cfg.services), ...used])];
   const today = todayStr();
@@ -38,11 +39,11 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
         </div>
         <div className="flex items-center gap-2">
           <ImportCsvDialog services={services} />
-          <AddAccount services={services} today={today} />
+          <AddAccount services={services} customers={customers} today={today} />
         </div>
       </div>
       <Filters q={q} filter={filter} service={service} services={services} />
-      <AccountList rows={list.rows} services={services} today={today} empty="Không tìm thấy tài khoản nào." />
+      <AccountList rows={list.rows} services={services} customers={customers} today={today} empty="Không tìm thấy tài khoản nào." />
       <Pager page={list.page} pages={list.pages} total={list.total} href={href} />
     </>
   );

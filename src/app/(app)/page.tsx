@@ -6,7 +6,7 @@ import { Pager } from "@/components/pager";
 import { Card } from "@/components/ui/card";
 import { fmtDate, todayStr } from "@/lib/date";
 import { money, splitList } from "@/lib/format";
-import { accountStats, listAccounts, usedServices } from "@/lib/server/accounts";
+import { accountStats, listAccounts, listCustomers, usedServices } from "@/lib/server/accounts";
 import { requireUser } from "@/lib/server/auth";
 import { getConfig } from "@/lib/server/config";
 import { getDb } from "@/lib/server/db";
@@ -18,7 +18,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   await requireUser();
   const sp = await searchParams;
   const db = getDb();
-  const [stats, cfg, used] = await Promise.all([accountStats(db), getConfig(db), usedServices(db)]);
+  const [stats, cfg, used, customers] = await Promise.all([accountStats(db), getConfig(db), usedServices(db), listCustomers(db)]);
   const tab = TABS.find((t) => t === sp.tab) ?? TABS.find((t) => stats[t] > 0) ?? "expired";
   const list = await listAccounts(db, { filter: tab, page: Number(sp.page) || 1, per: 10 });
   const services = [...new Set([...splitList(cfg.services), ...used])];
@@ -63,7 +63,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             ) : null}
           </p>
         </div>
-        <AddAccount services={services} today={today} />
+        <AddAccount services={services} customers={customers} today={today} />
       </div>
 
       <nav aria-label="Nhóm hết hạn" className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:gap-4">
@@ -91,7 +91,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         })}
       </nav>
 
-      <AccountList rows={list.rows} services={services} today={today} empty="Không có tài khoản nào trong nhóm này." />
+      <AccountList rows={list.rows} services={services} customers={customers} today={today} empty="Không có tài khoản nào trong nhóm này." />
       <Pager page={list.page} pages={list.pages} total={list.total} href={(p) => `/?tab=${tab}&page=${p}`} />
     </>
   );

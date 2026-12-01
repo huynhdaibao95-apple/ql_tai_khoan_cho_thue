@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { renewAccountAction } from "@/app/actions";
-import { control, Field } from "@/components/field";
+import { control, Field, MoneyInput } from "@/components/field";
 import { Segmented, segment } from "@/components/segmented";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -49,7 +49,7 @@ export function RenewDialog({ account, today, onClose }: { account: Account; tod
             <b className="font-lexend text-success tabular-nums">{valid ? fmtDate(addMonths(renewBase(account.endDate, today), n)) : "?"}</b>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field label="Số tiền thu (đ)"><Input className={control} type="number" inputMode="numeric" min={0} value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
+            <Field label="Số tiền thu (đ)"><MoneyInput value={amount} onValueChange={setAmount} /></Field>
             <Field label="Ngày thu"><Input className={control} type="date" required value={date} onChange={(e) => setDate(e.target.value)} /></Field>
           </div>
           <p className="text-xs text-muted-foreground">Số tiền được ghi vào doanh thu. Nhập 0 nếu không muốn ghi nhận.</p>
