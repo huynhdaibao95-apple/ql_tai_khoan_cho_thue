@@ -1,0 +1,134 @@
+"use client";
+
+import { useState } from "react";
+import { saveAccountAction } from "@/app/actions";
+import { control, Field, selectControl } from "@/components/field";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
+import { addMonths, isDate, renewBase } from "@/lib/date";
+import type { Account, AccountInput } from "@/lib/types";
+import { useAction } from "@/lib/use-action";
+
+const OTHER = "__other__";
+
+export function AccountForm({ account, services, today, onClose }: {
+  account?: Account; services: string[]; today: string; onClose: () => void;
+}) {
+  const isNew = !account;
+  const [f, setF] = useState<AccountInput>(() =>
+    account
+      ? { ...account, price: account.price == null ? "" : String(account.price) }
+      : {
+          id: "", service: services[0] ?? "", account: "", password: "", customer: "", phone: "", email: "", zalo: "",
+          fb: "", startDate: today, endDate: addMonths(today, 12), price: "", status: "active", note: "",
+        },
+  );
+  const [custom, setCustom] = useState(() => !services.includes(f.service));
+  // tài khoản mới: hạn tự theo ngày bắt đầu cho tới khi người dùng tự chỉnh
+  const [endTouched, setEndTouched] = useState(!isNew);
+  const { pending, run } = useAction();
+
+  const set = <K extends keyof AccountInput>(k: K, v: AccountInput[K]) => setF((s) => ({ ...s, [k]: v }));
+  const bind = (k: Exclude<keyof AccountInput, "status">) => ({
+    value: f[k],
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(k, e.target.value),
+  });
+
+  const quick = (months: number) => {
+    const base = isNew ? (isDate(f.startDate) ? f.startDate : today) : renewBase(f.endDate, today);
+    set("endDate", addMonths(base, months));
+    setEndTouched(true);
+  };
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && !pending && onClose()}>
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{isNew ? "Thêm tài khoản" : "Sửa tài khoản"}</DialogTitle>
+          <DialogDescription>Các ô có dấu * là bắt buộc.</DialogDescription>
+        </DialogHeader>
+        <form
+          className="grid gap-3 sm:grid-cols-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            run(() => saveAccountAction(f), "Đã lưu tài khoản", onClose);
+          }}
+        >
+          <div className="grid content-start gap-2">
+            <Field label="Dịch vụ *">
+              <NativeSelect
+                className={selectControl}
+                value={custom ? OTHER : f.service}
+                onChange={(e) => {
+                  const other = e.target.value === OTHER;
+                  setCustom(other);
+                  set("service", other ? "" : e.target.value);
+                }}
+              >
+                {services.map((s) => <NativeSelectOption key={s} value={s}>{s}</NativeSelectOption>)}
+                <NativeSelectOption value={OTHER}>Dịch vụ khác...</NativeSelectOption>
+              </NativeSelect>
+            </Field>
+            {custom && <Input className={control} aria-label="Tên dịch vụ" placeholder="Nhập tên dịch vụ" required maxLength={40} {...bind("service")} />}
+          </div>
+          <Field label="Tài khoản đăng nhập *"><Input className={control} required autoComplete="off" autoCapitalize="off" {...bind("account")} /></Field>
+          <Field label="Mật khẩu"><Input className={control} autoComplete="off" autoCapitalize="off" {...bind("password")} /></Field>
+          <Field label="Giá thuê (đ)"><Input className={control} type="number" inputMode="numeric" min={0} {...bind("price")} /></Field>
+          <Field label="Khách hàng"><Input className={control} {...bind("customer")} /></Field>
+          <Field label="Số điện thoại"><Input className={control} type="tel" {...bind("phone")} /></Field>
+          <Field label="Email khách"><Input className={control} inputMode="email" {...bind("email")} /></Field>
+          <Field label="Zalo khách"><Input className={control} {...bind("zalo")} /></Field>
+          <Field label="Facebook khách" className="sm:col-span-2"><Input className={control} placeholder="Link hoặc tên Facebook" {...bind("fb")} /></Field>
+          <Field label="Ngày bắt đầu">
+            <Input
+              className={control}
+              type="date"
+              value={f.startDate}
+              onChange={(e) => {
+                const v = e.target.value;
+                setF((s) => ({ ...s, startDate: v, endDate: !endTouched && isDate(v) ? addMonths(v, 12) : s.endDate }));
+              }}
+            />
+          </Field>
+          <Field label="Ngày hết hạn *">
+            <Input
+              className={control}
+              type="date"
+              required
+              value={f.endDate}
+              onChange={(e) => {
+                set("endDate", e.target.value);
+                setEndTouched(true);
+              }}
+            />
+          </Field>
+          <Field label={isNew ? "Chọn nhanh thời hạn (tính từ ngày bắt đầu)" : "Cộng thêm thời hạn"} className="sm:col-span-2">
+            <NativeSelect className={selectControl} value="" onChange={(e) => e.target.value && quick(Number(e.target.value))}>
+              <NativeSelectOption value="">Chọn số tháng...</NativeSelectOption>
+              {[1, 3, 6, 12, 24].map((m) => <NativeSelectOption key={m} value={m}>{m} tháng</NativeSelectOption>)}
+            </NativeSelect>
+          </Field>
+          {!isNew && (
+            <p className="text-xs text-muted-foreground sm:col-span-2">
+              Sửa hạn tại đây không ghi doanh thu. Dùng nút Gia hạn nếu bạn có thu tiền.
+            </p>
+          )}
+          <Field label="Ghi chú" className="sm:col-span-2"><Textarea className="bg-card" rows={2} {...bind("note")} /></Field>
+          <Label className="flex items-center gap-2 py-1 sm:col-span-2">
+            <Checkbox checked={f.status === "cancelled"} onCheckedChange={(v) => set("status", v === true ? "cancelled" : "active")} />
+            Đã huỷ / ngừng cho thuê (không nhắc hạn)
+          </Label>
+          <DialogFooter className="sm:col-span-2">
+            <Button type="button" variant="outline" size="lg" onClick={onClose} disabled={pending}>Huỷ</Button>
+            <Button type="submit" size="lg" disabled={pending}>{pending ? "Đang lưu..." : "Lưu tài khoản"}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

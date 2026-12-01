@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ql-tk-cho-thue",
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ql_tai_khoan_cho_thue",
+      "database_id": "ddcc2d54-3dcb-4109-a44e-cb3b2ffff2d8",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Chạy mỗi giờ; Worker tự so với "giờ gửi" (giờ Việt Nam) trong Cài đặt.
+  "triggers": { "crons": ["0 * * * *"] }
+}

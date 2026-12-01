@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Quản Lý Tài Khoản Thuê</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <style>
+        :root {
+            --bg: #F4F7FE;
+            --card: #FFFFFF;
+            --line: #E7EDF7;
+            --primary: #1668E3;
+            --primary-strong: #0F51B7;
+            --primary-soft: #E7F0FE;
+            --text: #0F1D33;
+            --muted: #56637A;
+            --faint: #8B97AC;
+            --green: #12B76A;
+            --green-soft: #E3F8EE;
+            --amber: #F79009;
+            --amber-soft: #FEF1DD;
+            --red: #F04438;
+            --red-soft: #FEE9E7;
+            --blue-soft: #E7F0FE;
+            --gray-soft: #EEF1F6;
+            --shadow: 0 6px 20px rgba(15, 29, 51, .06);
+            --r-card: 20px;
+            --r-field: 14px;
+            --r-pill: 999px;
+            --ease: cubic-bezier(.22, .68, .32, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            margin: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+            color: inherit;
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+            flex: none;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .icon.sm {
+            width: 16px;
+            height: 16px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--r-card);
+            box-shadow: var(--shadow);
+            padding: 18px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: 0;
+            border-radius: var(--r-field);
+            padding: 10px 16px;
+            font-weight: 600;
+            cursor: pointer;
+            background: var(--primary);
+            color: #fff;
+            transition: background .15s var(--ease), transform .15s var(--ease);
+        }
+
+        .btn:hover {
+            background: var(--primary-strong);
+        }
+
+        .btn:active {
+            transform: scale(.97);
+        }
+
+        .btn:disabled {
+            opacity: .55;
+            cursor: default;
+        }
+
+        .btn.ghost {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .btn.ghost:hover {
+            background: #D6E6FD;
+        }
+
+        .btn.danger {
+            background: var(--red-soft);
+            color: var(--red);
+        }
+
+        .btn.danger:hover {
+            background: #FCD7D3;
+        }
+
+        .btn.sm {
+            padding: 6px 10px;
+            font-size: 13px;
+            border-radius: 10px;
+        }
+
+        .ibtn {
+            width: 34px;
+            height: 34px;
+            display: inline-grid;
+            place-items: center;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+        }
+
+        .ibtn:hover {
+            background: var(--gray-soft);
+            color: var(--text);
+        }
+
+        .ibtn.red:hover {
+            background: var(--red-soft);
+            color: var(--red);
+        }
+
+        .field {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: var(--r-field);
+            padding: 10px 12px;
+            background: #fff;
+            font-size: 15px;
+        }
+
+        .field:focus {
+            outline: 2px solid var(--primary-soft);
+            border-color: var(--primary);
+        }
+
+        label.lb {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+            margin: 0 0 4px;
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .grid3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .span2 {
+            grid-column: 1/-1;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .faint {
+            color: var(--faint);
+        }
+
+        .bold {
+            font-weight: 700;
+        }
+
+        h1 {
+            font-size: 22px;
+            margin: 0;
+        }
+
+        h2 {
+            font-size: 16px;
+            margin: 0 0 12px;
+        }
+
+        .row-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: var(--r-pill);
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge.red {
+            background: var(--red-soft);
+            color: var(--red);
+        }
+
+        .badge.amber {
+            background: var(--amber-soft);
+            color: #B76A00;
+        }
+
+        .badge.blue {
+            background: var(--blue-soft);
+            color: var(--primary);
+        }
+
+        .badge.green {
+            background: var(--green-soft);
+            color: #0B8A4E;
+        }
+
+        .badge.gray {
+            background: var(--gray-soft);
+            color: var(--muted);
+        }
+
+        .av {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: inline-grid;
+            place-items: center;
+            flex: none;
+            font-weight: 700;
+            background: var(--av-nen, #E4F2FA);
+            color: var(--av, #1F7FBF);
+        }
+
+        /* Layout */
+        .shell {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 236px;
+            flex: none;
+            background: var(--card);
+            border-right: 1px solid var(--line);
+            padding: 20px 14px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .brand {
+            font-weight: 800;
+            font-size: 16px;
+            padding: 6px 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: var(--r-field);
+            color: var(--muted);
+            font-weight: 600;
+            cursor: pointer;
+            border: 0;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .nav:hover {
+            background: var(--gray-soft);
+        }
+
+        .nav.on {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .spacer {
+            flex: 1;
+        }
+
+        .me {
+            padding: 10px;
+            border-top: 1px solid var(--line);
+            font-size: 13px;
+        }
+
+        main {
+            flex: 1;
+            min-width: 0;
+            padding: 24px;
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .bottom-nav {
+            display: none;
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--card);
+            border-top: 1px solid var(--line);
+            padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+            z-index: 30;
+        }
+
+        .bottom-nav .nav {
+            flex-direction: column;
+            gap: 2px;
+            font-size: 11px;
+            padding: 6px 4px;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        @media (max-width:1024px) {
+            .sidebar {
+                display: none;
+            }
+
+            .bottom-nav {
+                display: flex;
+            }
+
+            main {
+                padding: 16px 16px 90px;
+            }
+        }
+
+        @media (max-width:560px) {
+
+            .grid2,
+            .grid3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        @media (max-width:760px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .stat {
+            text-align: left;
+            cursor: pointer;
+            border: 1px solid var(--line);
+            background: var(--card);
+            border-radius: var(--r-card);
+            padding: 14px 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat .n {
+            font-size: 28px;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .stat .t {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .stat.red .n {
+            color: var(--red);
+        }
+
+        .stat.amber .n {
+            color: var(--amber);
+        }
+
+        .stat.blue .n {
+            color: var(--primary);
+        }
+
+        .stat.green .n {
+            color: var(--green);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .tab {
+            border: 0;
+            background: var(--gray-soft);
+            color: var(--muted);
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: var(--r-pill);
+            cursor: pointer;
+        }
+
+        .tab.on {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* Account rows */
+        .list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .acc {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+        }
+
+        .acc .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .acc .t1 {
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .acc .t2 {
+            color: var(--muted);
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .acc .end {
+            text-align: right;
+            flex: none;
+        }
+
+        .acc .end .d {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .acc .acts {
+            display: flex;
+            flex: none;
+        }
+
+        @media (max-width:680px) {
+            .acc {
+                flex-wrap: wrap;
+            }
+
+            .acc .acts {
+                width: 100%;
+                justify-content: flex-end;
+                border-top: 1px dashed var(--line);
+                padding-top: 6px;
+            }
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 14px 0;
+        }
+
+        .toolbar .search {
+            position: relative;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .toolbar .search .icon {
+            position: absolute;
+            left: 12px;
+            top: 11px;
+            color: var(--faint);
+        }
+
+        .toolbar .search .field {
+            padding-left: 38px;
+        }
+
+        .toolbar select.field {
+            width: auto;
+        }
+
+        .pager {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--faint);
+            padding: 36px 10px;
+        }
+
+        /* Modal */
+        .mask {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 29, 51, .45);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 60;
+            padding: 0;
+        }
+
+        @media (min-width:640px) {
+            .mask {
+                align-items: center;
+                padding: 20px;
+            }
+        }
+
+        .modal {
+            background: var(--card);
+            width: 100%;
+            max-width: 560px;
+            max-height: 92vh;
+            overflow: auto;
+            border-radius: 22px 22px 0 0;
+            padding: 20px;
+        }
+
+        @media (min-width:640px) {
+            .modal {
+                border-radius: 22px;
+            }
+        }
+
+        .modal h2 {
+            font-size: 18px;
+        }
+
+        .modal .foot {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+
+        .chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        .chip {
+            border: 1px solid var(--line);
+            background: #fff;
+            border-radius: var(--r-pill);
+            padding: 4px 10px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .chip:hover {
+            background: var(--primary-soft);
+        }
+
+        .chip.on {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .switch {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .switch input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+
+        .sec {
+            margin-bottom: 16px;
+        }
+
+        .logrow {
+            display: flex;
+            gap: 8px;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--line);
+            font-size: 13px;
+            align-items: baseline;
+        }
+
+        .logrow:last-child {
+            border: 0;
+        }
+
+        .logrow time {
+            color: var(--faint);
+            flex: none;
+            width: 130px;
+        }
+
+        /* Doanh thu */
+        .rev-bars {
+            display: flex;
+            align-items: stretch;
+            gap: 4px;
+            height: 190px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+        }
+
+        .rev-col {
+            flex: 1 0 24px;
+            display: flex;
+            flex-direction: column;
+            min-width: 24px;
+        }
+
+        .rev-area {
+            flex: 1;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .rev-bar {
+            width: 100%;
+            max-width: 38px;
+            background: var(--primary);
+            border-radius: 6px 6px 0 0;
+            min-height: 2px;
+            transition: height .25s var(--ease);
+        }
+
+        .rev-bar.zero {
+            background: var(--gray-soft);
+        }
+
+        .rev-lab {
+            font-size: 10px;
+            color: var(--faint);
+            margin-top: 4px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .hbar {
+            height: 8px;
+            border-radius: 99px;
+            background: var(--gray-soft);
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .hbar>i {
+            display: block;
+            height: 100%;
+            background: var(--primary);
+            border-radius: 99px;
+        }
+
+        .amt {
+            margin-left: auto;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* Login */
+        .center {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+        }
+
+        .login {
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .login .logo {
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            background: var(--primary);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 12px;
+        }
+
+        .login .logo .icon {
+            width: 28px;
+            height: 28px;
+        }
+
+        .syncing {
+            animation: pulse 1.1s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes pulse {
+            50% {
+                opacity: .55;
+            }
+        }
+
+        .spin {
+            width: 28px;
+            height: 28px;
+            border: 3px solid var(--primary-soft);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: rot .8s linear infinite;
+        }
+
+        @keyframes rot {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(84px + env(safe-area-inset-bottom));
+            transform: translate(-50%, 20px);
+            padding: 10px 16px;
+            border-radius: var(--r-pill);
+            background: var(--text);
+            color: #fff;
+            opacity: 0;
+            transition: all .25s var(--ease);
+            z-index: 99;
+            max-width: 90vw;
+            pointer-events: none;
+        }
+
+        @media (min-width:1025px) {
+            .toast {
+                bottom: 24px;
+            }
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .toast.error {
+            background: var(--red);
+        }
+
+        .toast.success {
+            background: var(--green);
+        }
+
+        .warn {
+            background: var(--amber-soft);
+            color: #8A5200;
+            border-radius: var(--r-field);
+            padding: 10px 12px;
+            margin-top: 12px;
+            font-size: 13px;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
+</head>
+
+<body>
+    <svg width="0" height="0" style="position:absolute">
+        <symbol id="i-home" viewBox="0 0 24 24">
+            <path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+        </symbol>
+        <symbol id="i-list" viewBox="0 0 24 24">
+            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+        </symbol>
+        <symbol id="i-settings" viewBox="0 0 24 24">
+            <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+        </symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14" />
+        </symbol>
+        <symbol id="i-search" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.3-4.3" />
+        </symbol>
+        <symbol id="i-edit" viewBox="0 0 24 24">
+            <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+        </symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24">
+            <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" />
+        </symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24">
+            <path d="M23 4v6h-6M1 20v-6h6M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15" />
+        </symbol>
+        <symbol id="i-logout" viewBox="0 0 24 24">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+        </symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" />
+        </symbol>
+        <symbol id="i-chart" viewBox="0 0 24 24">
+            <path d="M3 3v18h18" />
+            <path d="M8 17v-6M13 17V7M18 17v-3" />
+        </symbol>
+        <symbol id="i-key" viewBox="0 0 24 24">
+            <circle cx="8" cy="15" r="4" />
+            <path d="M10.8 12.2L21 2M16 7l3 3" />
+        </symbol>
+    </svg>
+
+    <div id="app"></div>
+
+    <script>
+        const { createApp, reactive, ref, computed, watch } = Vue;
+
+        /* ---------- Tiện ích ---------- */
+        const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+        const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+        const lsDel = k => { try { localStorage.removeItem(k); } catch (e) { } };
+
+        function gasRun(fn, ...args) {
+            return new Promise((resolve, reject) => {
+                if (!window.google || !google.script) return reject(new Error('Chỉ chạy được qua URL deploy của Apps Script'));
+                google.script.run
+                    .withSuccessHandler(resolve)
+                    .withFailureHandler(e => reject(e instanceof Error ? e : new Error(String(e && e.message || e))))
+                [fn](...args);
+            });
+        }
+
+        const pad = n => String(n).padStart(2, '0');
+        const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+        const utc = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+        const fmtDate = s => isDate(s) ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
+        const money = n => (n === '' || n == null || isNaN(n)) ? '' : Number(n).toLocaleString('vi-VN') + 'đ';
+        const addMonths = (s, n) => {
+            const [y, m, d] = s.split('-').map(Number);
+            const t = new Date(Date.UTC(y, m - 1 + n, 1));
+            const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+            return t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(Math.min(d, last));
+        };
+        const addDaysStr = (s, n) => new Date(utc(s) + n * 864e5).toISOString().slice(0, 10);
+        const lastDayOf = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+        /* Khoảng thời gian theo mẫu chọn nhanh, tính từ "hôm nay" của server */
+        function rangeOf(p) {
+            const t = store.today, [y, m] = t.split('-').map(Number), ymd = (yy, mm, dd) => yy + '-' + pad(mm) + '-' + pad(dd);
+            if (p === 'today') return [t, t];
+            if (p === '7d') return [addDaysStr(t, -6), t];
+            if (p === 'month') return [ymd(y, m, 1), ymd(y, m, lastDayOf(y, m))];
+            if (p === 'lastmonth') { const yy = m === 1 ? y - 1 : y, mm = m === 1 ? 12 : m - 1; return [ymd(yy, mm, 1), ymd(yy, mm, lastDayOf(yy, mm))]; }
+            if (p === 'quarter') { const q = Math.floor((m - 1) / 3) * 3 + 1; return [ymd(y, q, 1), ymd(y, q + 2, lastDayOf(y, q + 2))]; }
+            if (p === 'year') return [y + '-01-01', y + '-12-31'];
+            return ['', ''];
+        }
+        const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+
+        const AV = [['#1F7FBF', '#E4F2FA'], ['#12B76A', '#E3F8EE'], ['#7A5AF8', '#EFEBFE'], ['#F79009', '#FEF1DD'], ['#F04438', '#FEE9E7']];
+        const avatarVars = s => { s = s || '?'; const [c, bg] = AV[[...s].reduce((a, ch) => a + ch.charCodeAt(0), 0) % AV.length]; return { '--av': c, '--av-nen': bg }; };
+        const initials = s => (s || '?').trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase();
+
+        function toast(msg, type = 'success') {
+            let t = document.getElementById('toast');
+            if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+            t.className = 'toast ' + type; t.textContent = msg;
+            requestAnimationFrame(() => t.classList.add('show'));
+            clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 3200);
+        }
+
+        function copyText(txt) {
+            const done = () => toast('Đã sao chép');
+            if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(txt).then(done, () => fallback()); return; }
+            fallback();
+            function fallback() {
+                const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                try { document.execCommand('copy'); done(); } catch (e) { toast('Không sao chép được', 'error'); }
+                ta.remove();
+            }
+        }
+
+        /* ---------- State ---------- */
+        const ssGet = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+        const ssSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { } };
+        const ssDel = k => { try { sessionStorage.removeItem(k); } catch (e) { } };
+        const saveToken = (t, remember) => { lsDel('tkt_token'); ssDel('tkt_token'); (remember ? lsSet : ssSet)('tkt_token', t); };
+        const clearToken = () => { lsDel('tkt_token'); ssDel('tkt_token'); };
+        const _tok = lsGet('tkt_token') || ssGet('tkt_token') || '';
+        const session = reactive({ token: _tok, booting: !!_tok });
+        const store = reactive({
+            user: null, appName: '', today: '', config: {}, users: [], logs: [], trigger: false, services: [], catalog: [], syncing: new Set(),
+            dash: {
+                loading: false, error: '', loaded: false, tab: 'expired', page: 1, per: 10, rows: [], total: 0,
+                stats: { expired: 0, week: 0, month8: 0, active: 0, value: 0 }
+            },
+            acc: { loading: false, error: '', loaded: false, q: '', flt: 'all', svc: '', page: 1, per: 20, rows: [], total: 0 },
+            rev: { loading: false, error: '', loaded: false, preset: 'month', from: '', to: '', data: null }
+        });
+        const ui = reactive({ form: null, renew: null, confirm: null, userForm: null });
+
+        const splitList = s => String(s || '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
+        /* Dịch vụ gợi ý = danh mục cấu hình + dịch vụ đang có trong dữ liệu (để không mất dịch vụ cũ khi đổi danh mục) */
+        const serviceOptions = computed(() => [...new Set([...store.catalog, ...store.services])]);
+
+        function applyDash(r) {
+            const d = store.dash;
+            d.tab = r.tab; d.page = r.page; d.rows = r.rows; d.total = r.total; d.stats = r.stats; d.loaded = true;
+            store.services = r.stats.services || [];
+        }
+
+        function applyBoot(r) {
+            store.user = r.user; store.appName = r.appName; store.today = r.today;
+            store.config = r.config || {}; store.users = r.users || []; store.logs = r.logs || []; store.trigger = !!r.trigger;
+            store.catalog = r.catalog || [];
+            store.dash.error = r.dashError || '';
+            if (r.dash) applyDash(r.dash);
+        }
+
+        /* ---------- Tải dữ liệu theo trang (server dùng Gviz) ---------- */
+        let _dashReq = 0, _accReq = 0;
+        async function loadDash(opts = {}) {
+            const d = store.dash, id = ++_dashReq;
+            if (opts.tab) d.tab = opts.tab;
+            if (opts.page) d.page = opts.page;
+            d.loading = true; d.error = '';
+            try {
+                const r = await api('apiDashboard', d.tab, d.page);
+                if (id !== _dashReq) return;
+                if (!r.ok) throw new Error(r.error);
+                if (!r.rows.length && r.page > 1) { d.page = r.page - 1; return loadDash(); }   // xoá hết dòng của trang cuối
+                applyDash(r);
+            } catch (e) { if (id === _dashReq) d.error = e.message; }
+            if (id === _dashReq) d.loading = false;
+        }
+
+        async function loadAcc() {
+            const a = store.acc, id = ++_accReq;
+            a.loading = true; a.error = '';
+            try {
+                const r = await api('apiListAccounts', { filter: a.flt, svc: a.svc, q: a.q, page: a.page, per: a.per });
+                if (id !== _accReq) return;
+                if (!r.ok) throw new Error(r.error);
+                if (!r.rows.length && r.page > 1) { a.page = r.page - 1; return loadAcc(); }
+                a.rows = r.rows; a.total = r.total; a.loaded = true;
+            } catch (e) { if (id === _accReq) a.error = e.message; }
+            if (id === _accReq) a.loading = false;
+        }
+
+        let _revReq = 0;
+        async function loadRev() {
+            const v = store.rev, id = ++_revReq;
+            v.loading = true; v.error = '';
+            try {
+                const r = await api('apiRevenue', { from: v.from, to: v.to });
+                if (id !== _revReq) return;
+                if (!r.ok) throw new Error(r.error);
+                v.data = r; v.loaded = true;
+            } catch (e) { if (id === _revReq) v.error = e.message; }
+            if (id === _revReq) v.loading = false;
+        }
+
+        const reloadLists = () => { loadDash(); if (store.acc.loaded) loadAcc(); if (store.rev.loaded) loadRev(); };
+
+        function logout(silent) {
+            session.token = ''; clearToken(); store.user = null;
+            if (!silent) toast('Đã đăng xuất');
+        }
+
+        async function api(fn, ...args) {
+            const r = await gasRun(fn, session.token, ...args);
+            if (r && r.auth) { logout(true); throw new Error('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại'); }
+            return r;
+        }
+
+        async function bootstrap() {
+            try {
+                const r = await gasRun('apiGetBootData', session.token);
+                if (r && r.ok) applyBoot(r); else { session.token = ''; clearToken(); }
+            } catch (e) { toast(e.message, 'error'); }
+            session.booting = false;
+        }
+
+        /* ---------- Trạng thái hết hạn ---------- */
+        const daysLeft = s => isDate(s) && isDate(store.today) ? Math.round((utc(s) - utc(store.today)) / 864e5) : null;
+        function statusOf(a) {
+            const d = daysLeft(a.endDate);
+            if (a.status === 'cancelled') return { d, label: 'Đã huỷ', cls: 'gray' };
+            if (d === null) return { d, label: 'Chưa có hạn', cls: 'gray' };
+            if (d < 0) return { d, label: 'Quá hạn ' + (-d) + ' ngày', cls: 'red' };
+            if (d === 0) return { d, label: 'Hết hạn hôm nay', cls: 'red' };
+            if (d <= 7) return { d, label: 'Còn ' + d + ' ngày', cls: 'amber' };
+            if (d <= 30) return { d, label: 'Còn ' + d + ' ngày', cls: 'blue' };
+            return { d, label: 'Còn ' + d + ' ngày', cls: 'green' };
+        }
+
+        /* ---------- Optimistic UI ---------- */
+        let _queue = Promise.resolve();
+        const enqueue = job => (_queue = _queue.then(job, job));
+
+        /* Danh sách chỉ giữ 1 trang: cập nhật tạm các dòng đang hiển thị, xong (hoặc lỗi) thì tải lại trang từ server cho đúng số liệu. */
+        async function optimistic({ id, apply, call, ok = 'Đã lưu' }) {
+            apply(); store.syncing.add(id);
+            return enqueue(async () => {
+                try {
+                    const r = await call();
+                    if (!r || r.ok === false) throw new Error((r && r.error) || 'Lỗi không xác định');
+                    toast(ok, 'success');
+                } catch (e) { toast('Lưu thất bại: ' + e.message, 'error'); }
+                finally { store.syncing.delete(id); reloadLists(); }
+            });
+        }
+
+        const lists = () => [store.dash, store.acc];
+
+        function saveAccount(next, rev) {
+            const isNew = !!next._new, a = { ...next }; delete a._new;
+            return optimistic({
+                id: a.id,
+                apply: () => {
+                    lists().forEach(L => { const i = L.rows.findIndex(x => x.id === a.id); if (i >= 0) L.rows[i] = a; });
+                    if (isNew && store.acc.loaded && store.acc.page === 1) { store.acc.rows.unshift(a); store.acc.total++; }
+                },
+                call: () => api('apiSaveAccount', a, rev || null)
+            });
+        }
+
+        function deleteAccount(a) {
+            return optimistic({
+                id: a.id, ok: 'Đã xoá',
+                apply: () => lists().forEach(L => { const i = L.rows.findIndex(x => x.id === a.id); if (i >= 0) { L.rows.splice(i, 1); L.total--; } }),
+                call: () => api('apiDeleteAccount', a.id)
+            });
+        }
+
+        const blankAccount = () => ({
+            _new: true, id: uuid(), service: '', account: '', password: '', customer: '', phone: '', email: '', zalo: '', fb: '',
+            startDate: store.today, endDate: addMonths(store.today, 12), price: '', status: 'active', note: '', lastNotified: ''
+        });
+        const openNew = () => { ui.form = blankAccount(); };
+        const openEdit = a => { ui.form = { ...a }; };
+        const askRenew = a => { ui.renew = { a, months: 1, amount: Number(a.price) || 0, date: store.today }; };
+        const askDelete = a => { ui.confirm = { text: 'Xoá tài khoản "' + a.account + '" (' + a.service + ')?', ok: () => deleteAccount(a) }; };
+
+        /* ---------- Components ---------- */
+        const Icon = { props: ['n'], template: `<svg class="icon"><use :href="'#i-' + n"/></svg>` };
+
+        const AccRow = {
+            props: ['a'],
+            components: { Icon },
+            setup() { return { statusOf, fmtDate, money, avatarVars, initials, copyText, openEdit, askRenew, askDelete, store }; },
+            template: `
+  <div class="acc" :class="{ syncing: store.syncing.has(a.id) }">
+    <span class="av" :style="avatarVars(a.service)">{{ initials(a.service) }}</span>
+    <div class="main">
+      <div class="t1">{{ a.service }} · {{ a.account }}</div>
+      <div class="t2">{{ a.customer || 'Chưa có khách' }}<span v-if="a.phone"> · {{ a.phone }}</span><span v-if="a.price"> · {{ money(a.price) }}</span></div>
+    </div>
+    <div class="end">
+      <span class="badge" :class="statusOf(a).cls">{{ statusOf(a).label }}</span>
+      <div class="d">{{ fmtDate(a.endDate) }}</div>
+    </div>
+    <div class="acts">
+      <button class="ibtn" title="Sao chép mật khẩu" @click="copyText(a.password)"><Icon n="key"/></button>
+      <button class="ibtn" title="Gia hạn" @click="askRenew(a)"><Icon n="refresh"/></button>
+      <button class="ibtn" title="Sửa" @click="openEdit(a)"><Icon n="edit"/></button>
+      <button class="ibtn red" title="Xoá" @click="askDelete(a)"><Icon n="trash"/></button>
+    </div>
+  </div>`
+        };
+
+        const Pager = {
+            props: ['page', 'total', 'per'],
+            emits: ['go'],
+            setup(p) { return { pages: computed(() => Math.max(1, Math.ceil(p.total / p.per))) }; },
+            template: `
+  <div class="pager" v-if="pages > 1">
+    <button class="btn ghost sm" :disabled="page<=1" @click="$emit('go', page-1)">‹ Trước</button>
+    <span class="muted">Trang {{ page }} / {{ pages }} · {{ total }} tài khoản</span>
+    <button class="btn ghost sm" :disabled="page>=pages" @click="$emit('go', page+1)">Sau ›</button>
+  </div>`
+        };
+
+        const Dashboard = {
+            components: { AccRow, Icon, Pager },
+            setup() {
+                const d = store.dash;
+                const setTab = t => { d.page = 1; loadDash({ tab: t, page: 1 }); };
+                const goPage = n => loadDash({ page: n });
+                return { d, store, fmtDate, money, openNew, setTab, goPage, loadDash };
+            },
+            template: `
+  <div>
+    <div class="row-between"><div><h1>Tổng quan</h1><div class="muted">Hôm nay {{ fmtDate(store.today) }}</div></div>
+      <button class="btn" @click="openNew"><Icon n="plus"/> Thêm tài khoản</button></div>
+    <div class="stats">
+      <button class="stat red" @click="setTab('expired')"><div class="n">{{ d.stats.expired }}</div><div class="t">Đã quá hạn</div></button>
+      <button class="stat amber" @click="setTab('week')"><div class="n">{{ d.stats.week }}</div><div class="t">Hết hạn trong 7 ngày</div></button>
+      <button class="stat blue" @click="setTab('month8')"><div class="n">{{ d.stats.month8 }}</div><div class="t">Hết hạn 8-30 ngày</div></button>
+      <button class="stat green"><div class="n">{{ d.stats.active }}</div><div class="t">Đang cho thuê · {{ money(d.stats.value) || '0đ' }}</div></button>
+    </div>
+    <div class="tabs">
+      <button class="tab" :class="{ on: d.tab==='expired' }" @click="setTab('expired')">Đã hết hạn ({{ d.stats.expired }})</button>
+      <button class="tab" :class="{ on: d.tab==='week' }" @click="setTab('week')">Tuần này ({{ d.stats.week }})</button>
+      <button class="tab" :class="{ on: d.tab==='month8' }" @click="setTab('month8')">Tháng này ({{ d.stats.month8 }})</button>
+    </div>
+    <div class="warn" v-if="d.error" style="margin:0 0 12px">{{ d.error }} <button class="btn sm ghost" @click="loadDash()">Thử lại</button></div>
+    <div class="list" :style="{ opacity: d.loading ? .55 : 1, transition: 'opacity .15s' }">
+      <acc-row v-for="a in d.rows" :key="a.id" :a="a"/>
+      <div v-if="!d.rows.length && !d.error" class="empty">{{ d.loading ? 'Đang tải...' : 'Không có tài khoản nào trong nhóm này 🎉' }}</div>
+    </div>
+    <pager :page="d.page" :total="d.total" :per="d.per" @go="goPage"/>
+  </div>`
+        };
+
+        const AccountsPage = {
+            components: { AccRow, Icon, Pager },
+            setup() {
+                const a = store.acc;
+                if (!a.loaded) loadAcc();
+                let timer;
+                const refilter = () => { a.page = 1; loadAcc(); };
+                const onSearch = () => { clearTimeout(timer); timer = setTimeout(refilter, 350); };
+                const goPage = n => { a.page = n; loadAcc(); };
+                return { a, store, serviceOptions, openNew, refilter, onSearch, goPage, loadAcc };
+            },
+            template: `
+  <div>
+    <div class="row-between"><h1>Tài khoản cho thuê</h1><button class="btn" @click="openNew"><Icon n="plus"/> Thêm mới</button></div>
+    <div class="toolbar">
+      <div class="search"><Icon n="search"/><input class="field" v-model="a.q" @input="onSearch" placeholder="Tìm dịch vụ, tài khoản, khách hàng, SĐT..."></div>
+      <select class="field" v-model="a.flt" @change="refilter">
+        <option value="all">Tất cả</option><option value="expired">Đã quá hạn</option><option value="week">Trong 7 ngày</option>
+        <option value="month30">Trong 30 ngày</option><option value="ok">Còn trên 30 ngày</option><option value="cancelled">Đã huỷ</option>
+      </select>
+      <select class="field" v-model="a.svc" @change="refilter"><option value="">Mọi dịch vụ</option><option v-for="s in serviceOptions" :key="s">{{ s }}</option></select>
+    </div>
+    <div class="muted" style="margin-bottom:8px">{{ a.total }} tài khoản <span v-if="a.loading">· đang tải...</span></div>
+    <div class="warn" v-if="a.error" style="margin:0 0 12px">{{ a.error }} <button class="btn sm ghost" @click="loadAcc()">Thử lại</button></div>
+    <div class="list" :style="{ opacity: a.loading ? .55 : 1, transition: 'opacity .15s' }">
+      <acc-row v-for="r in a.rows" :key="r.id" :a="r"/>
+      <div v-if="!a.rows.length && !a.loading && !a.error" class="empty">Không có tài khoản nào</div>
+    </div>
+    <pager :page="a.page" :total="a.total" :per="a.per" @go="goPage"/>
+  </div>`
+        };
+
+        const SettingsPage = {
+            components: { Icon },
+            setup() {
+                const isAdmin = computed(() => store.user && store.user.role === 'admin');
+                const cfg = reactive({ ...store.config });
+                watch(() => store.config, v => Object.assign(cfg, v));
+                const busy = ref('');
+                const pw = reactive({ old: '', n1: '', n2: '' });
+                const dayNames = { 1: 'Thứ 2', 2: 'Thứ 3', 3: 'Thứ 4', 4: 'Thứ 5', 5: 'Thứ 6', 6: 'Thứ 7', 7: 'Chủ nhật' };
+
+                const run = async (key, fn) => { busy.value = key; try { await fn(); } catch (e) { toast(e.message, 'error'); } busy.value = ''; };
+                const save = () => run('save', async () => {
+                    const r = await api('apiSaveConfig', { ...cfg });
+                    if (!r.ok) throw new Error(r.error);
+                    store.config = r.config; store.trigger = r.trigger; store.catalog = splitList(r.config.services);
+                    toast(r.warn || 'Đã lưu cấu hình', r.warn ? 'error' : 'success');
+                });
+                const test = ch => run('test' + ch, async () => {
+                    const r = await api('apiTestNotify', ch, { ...cfg });
+                    if (r.logs) store.logs = r.logs;
+                    if (!r.ok) throw new Error(r.error || 'Gửi thất bại');
+                    toast('Đã gửi thử qua ' + (ch === 'email' ? 'Email' : 'Zalo'));
+                });
+                const runNow = () => run('run', async () => {
+                    const r = await api('apiRunCheck');
+                    if (r.logs) store.logs = r.logs;
+                    reloadLists();
+                    if (!r.ok) throw new Error(r.error || 'Không gửi được');
+                    toast(r.sent ? 'Đã gửi báo cáo ' + r.sent + ' tài khoản' + (r.error ? ' (một phần lỗi: ' + r.error + ')' : '') : r.message);
+                });
+                const changePw = () => run('pw', async () => {
+                    if (pw.n1 !== pw.n2) throw new Error('Mật khẩu nhập lại không khớp');
+                    const r = await api('apiChangePassword', pw.old, pw.n1);
+                    if (!r.ok) throw new Error(r.error);
+                    pw.old = pw.n1 = pw.n2 = ''; toast('Đã đổi mật khẩu');
+                });
+                const newUser = () => { ui.userForm = { username: '', name: '', role: 'staff', password: '', active: true, isNew: true }; };
+                const editUser = u => { ui.userForm = { ...u, password: '', isNew: false }; };
+                const delUser = u => {
+                    ui.confirm = {
+                        text: 'Xoá người dùng "' + u.username + '"?', ok: async () => {
+                            try { const r = await api('apiDeleteUser', u.username); if (!r.ok) throw new Error(r.error); store.users = store.users.filter(x => x.username !== u.username); toast('Đã xoá'); }
+                            catch (e) { toast(e.message, 'error'); }
+                        }
+                    };
+                };
+                const preview = computed(() => splitList(cfg.services));
+                return { isAdmin, cfg, busy, pw, dayNames, store, preview, save, test, runNow, changePw, newUser, editUser, delUser };
+            },
+            template: `
+  <div>
+    <h1>Cài đặt</h1>
+    <div v-if="isAdmin">
+      <div class="card sec" style="margin-top:16px">
+        <h2>🧩 Dịch vụ cho thuê</h2>
+        <label class="lb">Danh sách dịch vụ (cách nhau dấu phẩy hoặc xuống dòng)</label>
+        <textarea class="field" rows="3" v-model="cfg.services" placeholder="MS365, Capcut, Google AI Pro, ChatGPT"></textarea>
+        <div class="chips"><span class="badge blue" v-for="s in preview" :key="s">{{ s }}</span></div>
+        <div class="muted" style="margin-top:8px;font-size:13px">Hiện ra thành lựa chọn nhanh khi thêm tài khoản. Bấm "Lưu cấu hình" để áp dụng; tài khoản đã tạo với dịch vụ khác vẫn giữ nguyên.</div>
+      </div>
+
+      <div class="card sec">
+        <h2>🔔 Lịch & quy tắc nhắc hạn</h2>
+        <div class="grid2">
+          <div><label class="lb">Giờ gửi mỗi ngày (0-23)</label><input class="field" type="number" min="0" max="23" v-model.number="cfg.notifyHour"></div>
+          <div><label class="lb">Nhắc trước (số ngày, cách nhau dấu phẩy)</label><input class="field" v-model="cfg.remindDays" placeholder="30,14,7,3,1,0"></div>
+          <div><label class="switch"><input type="checkbox" v-model="cfg.weeklyEnabled"> Báo cáo hằng tuần (hết hạn ≤ 7 ngày)</label>
+            <select class="field" style="margin-top:6px" v-model.number="cfg.weeklyDay" :disabled="!cfg.weeklyEnabled"><option v-for="(n, k) in dayNames" :key="k" :value="Number(k)">{{ n }}</option></select></div>
+          <div><label class="switch"><input type="checkbox" v-model="cfg.monthlyEnabled"> Báo cáo hằng tháng (hết hạn ≤ 30 ngày)</label>
+            <input class="field" style="margin-top:6px" type="number" min="1" max="28" v-model.number="cfg.monthlyDay" :disabled="!cfg.monthlyEnabled" placeholder="Ngày trong tháng"></div>
+          <div class="span2"><label class="lb">Link webapp (đính kèm trong tin nhắn, tuỳ chọn)</label><input class="field" v-model="cfg.appUrl" placeholder="https://script.google.com/macros/s/.../exec"></div>
+        </div>
+        <div class="warn" v-if="!store.trigger">Chưa có trigger tự động. Bấm "Lưu cấu hình" để cài trigger chạy hằng ngày.</div>
+      </div>
+
+      <div class="card sec">
+        <h2>✉️ Email</h2>
+        <label class="switch"><input type="checkbox" v-model="cfg.emailEnabled"> Bật thông báo qua email</label>
+        <div style="margin-top:10px"><label class="lb">Email nhận (nhiều email cách nhau dấu phẩy)</label><input class="field" v-model="cfg.emailTo" placeholder="a@gmail.com, b@gmail.com"></div>
+        <button class="btn ghost sm" style="margin-top:10px" :disabled="busy==='testemail'" @click="test('email')">Gửi thử email</button>
+      </div>
+
+      <div class="card sec">
+        <h2>💬 Zalo Bot</h2>
+        <label class="switch"><input type="checkbox" v-model="cfg.zaloEnabled"> Bật thông báo qua Zalo Bot</label>
+        <div class="grid2" style="margin-top:10px">
+          <div><label class="lb">Bot Token</label><input class="field" type="password" v-model="cfg.zaloToken" autocomplete="off" placeholder="123456789:AbCdEf..."></div>
+          <div><label class="lb">Chat ID (nhiều ID cách nhau dấu phẩy)</label><input class="field" v-model="cfg.zaloChatId" placeholder="ID người dùng / nhóm"></div>
+          <div class="span2"><label class="lb">API base (mặc định, chỉ đổi khi cần)</label><input class="field" v-model="cfg.zaloApiBase"></div>
+        </div>
+        <button class="btn ghost sm" style="margin-top:10px" :disabled="busy==='testzalo'" @click="test('zalo')">Gửi thử Zalo</button>
+      </div>
+
+      <div class="row-between sec">
+        <button class="btn" :disabled="busy==='save'" @click="save">Lưu cấu hình</button>
+        <button class="btn ghost" :disabled="busy==='run'" @click="runNow"><Icon n="bell"/> Gửi báo cáo ngay</button>
+      </div>
+
+      <div class="card sec">
+        <div class="row-between"><h2>👥 Người dùng</h2><button class="btn sm" @click="newUser"><Icon n="plus" class="sm"/> Thêm</button></div>
+        <div class="logrow" v-for="u in store.users" :key="u.username">
+          <b style="flex:1">{{ u.username }} <span class="muted" style="font-weight:400">{{ u.name }}</span></b>
+          <span class="badge" :class="u.role==='admin' ? 'blue' : 'gray'">{{ u.role==='admin' ? 'Quản trị' : 'Nhân viên' }}</span>
+          <span class="badge red" v-if="!u.active">Khoá</span>
+          <button class="ibtn" @click="editUser(u)"><Icon n="edit"/></button>
+          <button class="ibtn red" @click="delUser(u)"><Icon n="trash"/></button>
+        </div>
+      </div>
+
+      <div class="card sec">
+        <h2>📜 Nhật ký gửi thông báo</h2>
+        <div v-if="!store.logs.length" class="muted">Chưa có nhật ký</div>
+        <div class="logrow" v-for="(l, i) in store.logs" :key="i">
+          <time>{{ l.time }}</time><span class="badge" :class="l.result==='OK' ? 'green' : 'red'">{{ l.result }}</span><span class="muted">{{ l.channel }}</span><span style="flex:1;min-width:0;word-break:break-word">{{ l.detail }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card sec" :style="{ marginTop: isAdmin ? '0' : '16px' }">
+      <h2>🔑 Đổi mật khẩu</h2>
+      <div class="grid3">
+        <div><label class="lb">Mật khẩu hiện tại</label><input class="field" type="password" v-model="pw.old" autocomplete="current-password"></div>
+        <div><label class="lb">Mật khẩu mới (≥ 6 ký tự)</label><input class="field" type="password" v-model="pw.n1" autocomplete="new-password"></div>
+        <div><label class="lb">Nhập lại</label><input class="field" type="password" v-model="pw.n2" autocomplete="new-password"></div>
+      </div>
+      <button class="btn" style="margin-top:12px" :disabled="busy==='pw'" @click="changePw">Đổi mật khẩu</button>
+    </div>
+  </div>`
+        };
+
+        const RevenuePage = {
+            components: { Icon },
+            setup() {
+                const v = store.rev;
+                const presets = [['today', 'Hôm nay'], ['7d', '7 ngày'], ['month', 'Tháng này'], ['lastmonth', 'Tháng trước'], ['quarter', 'Quý này'], ['year', 'Năm nay'], ['all', 'Tất cả']];
+                const setPreset = p => { v.preset = p; const r = rangeOf(p); v.from = r[0]; v.to = r[1]; loadRev(); };
+                const onCustom = () => { v.preset = 'custom'; loadRev(); };
+                if (!v.loaded && !v.loading) { const r = rangeOf(v.preset); v.from = r[0]; v.to = r[1]; loadRev(); }
+                const max = computed(() => Math.max(1, ...(v.data ? v.data.series.map(s => s.amount) : [0])));
+                const label = s => v.data.monthly ? 'T' + s.key.slice(5) + '/' + s.key.slice(2, 4) : s.key.slice(8) + '/' + s.key.slice(5, 7);
+                const pct = a => (v.data && v.data.total ? Math.round(a * 100 / v.data.total) : 0);
+                return { v, presets, setPreset, onCustom, max, label, pct, money, fmtDate, loadRev };
+            },
+            template: `
+  <div>
+    <h1>Doanh thu</h1>
+    <div class="chips" style="margin:12px 0 8px"><span class="chip" :class="{ on: v.preset===p[0] }" v-for="p in presets" :key="p[0]" @click="setPreset(p[0])">{{ p[1] }}</span></div>
+    <div class="grid2" style="max-width:440px;margin-bottom:12px">
+      <div><label class="lb">Từ ngày</label><input class="field" type="date" v-model="v.from" @change="onCustom"></div>
+      <div><label class="lb">Đến ngày</label><input class="field" type="date" v-model="v.to" @change="onCustom"></div>
+    </div>
+    <div class="warn" v-if="v.error" style="margin:0 0 12px">{{ v.error }} <button class="btn sm ghost" @click="loadRev()">Thử lại</button></div>
+    <div v-if="!v.data && v.loading" class="empty">Đang tải...</div>
+    <div v-if="v.data" :style="{ opacity: v.loading ? .55 : 1, transition: 'opacity .15s' }">
+      <div class="stats">
+        <div class="stat green" style="cursor:default"><div class="n" style="font-size:22px">{{ money(v.data.total) || '0đ' }}</div><div class="t">Tổng doanh thu</div></div>
+        <div class="stat blue" style="cursor:default"><div class="n">{{ v.data.count }}</div><div class="t">Giao dịch · {{ v.data.newCount }} mới · {{ v.data.renewCount }} gia hạn</div></div>
+        <div class="stat amber" style="cursor:default"><div class="n" style="font-size:22px">{{ money(v.data.avg) || '0đ' }}</div><div class="t">Trung bình / giao dịch</div></div>
+        <div class="stat" style="cursor:default"><div class="n" style="font-size:20px">{{ v.data.byService.length ? v.data.byService[0].service : '—' }}</div><div class="t">Dịch vụ cao nhất{{ v.data.byService.length ? ' · ' + money(v.data.byService[0].amount) : '' }}</div></div>
+      </div>
+
+      <div class="card sec">
+        <h2>Doanh thu theo {{ v.data.monthly ? 'tháng' : 'ngày' }}</h2>
+        <div class="rev-bars">
+          <div class="rev-col" v-for="s in v.data.series" :key="s.key" :title="label(s) + ': ' + (money(s.amount) || '0đ') + ' (' + s.count + ' giao dịch)'">
+            <div class="rev-area"><div class="rev-bar" :class="{ zero: !s.amount }" :style="{ height: s.amount ? Math.max(3, s.amount * 100 / max) + '%' : '2px' }"></div></div>
+            <div class="rev-lab">{{ label(s) }}</div>
+          </div>
+        </div>
+        <div v-if="!v.data.count" class="empty" style="padding:12px">Chưa có giao dịch trong khoảng này</div>
+      </div>
+
+      <div class="card sec" v-if="v.data.byService.length">
+        <h2>Theo dịch vụ</h2>
+        <div v-for="s in v.data.byService" :key="s.service" style="margin-bottom:12px">
+          <div class="row-between" style="flex-wrap:nowrap"><b>{{ s.service }}</b><span><b>{{ money(s.amount) }}</b> <span class="muted">· {{ s.count }} GD · {{ pct(s.amount) }}%</span></span></div>
+          <div class="hbar"><i :style="{ width: pct(s.amount) + '%' }"></i></div>
+        </div>
+      </div>
+
+      <div class="card sec" v-if="v.data.rows.length">
+        <h2>Giao dịch gần nhất</h2>
+        <div class="logrow" v-for="(r, i) in v.data.rows" :key="i" style="align-items:center">
+          <time style="width:84px">{{ fmtDate(r.date) }}</time>
+          <span class="badge" :class="r.type==='renew' ? 'blue' : 'green'">{{ r.type==='renew' ? 'Gia hạn' : 'Mới' }}</span>
+          <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>{{ r.service }}</b> · {{ r.account }}<span class="muted" v-if="r.customer"> · {{ r.customer }}</span></span>
+          <span class="amt">{{ money(r.amount) }}</span>
+        </div>
+        <div class="muted" v-if="v.data.moreRows" style="margin-top:8px;font-size:13px">… và {{ v.data.moreRows }} giao dịch cũ hơn (xem đầy đủ trong sheet Revenue).</div>
+      </div>
+    </div>
+  </div>`
+        };
+
+        const pages = { home: Dashboard, accounts: AccountsPage, revenue: RevenuePage, settings: SettingsPage };
+
+        /* ---------- Dialogs ---------- */
+        const AccountForm = {
+            components: { Icon },
+            setup() {
+                const f = ui.form, isNew = !!f._new, err = ref(''), endTouched = ref(!isNew);
+                // Tài khoản mới: hạn mặc định = ngày bắt đầu + 1 năm, tự cập nhật theo ngày bắt đầu cho tới khi người dùng tự chỉnh hạn
+                watch(() => f.startDate, v => { if (isNew && !endTouched.value && isDate(v)) f.endDate = addMonths(v, 12); });
+                const touchEnd = () => { endTouched.value = true; };
+                const quick = m => {
+                    const base = isNew ? (isDate(f.startDate) ? f.startDate : store.today) : (isDate(f.endDate) && daysLeft(f.endDate) >= 0 ? f.endDate : store.today);
+                    f.endDate = addMonths(base, m); touchEnd();
+                };
+                const submit = () => {
+                    if (!f.service.trim() || !f.account.trim()) { err.value = 'Nhập dịch vụ và tài khoản'; return; }
+                    if (!isDate(f.endDate)) { err.value = 'Chọn ngày hết hạn'; return; }
+                    const next = { ...f, service: f.service.trim(), account: f.account.trim(), price: f.price === '' ? '' : Number(f.price) || 0 };
+                    ui.form = null; saveAccount(next);
+                };
+                return { f, isNew, err, quick, touchEnd, submit, store, close: () => { ui.form = null; } };
+            },
+            template: `
+  <div class="mask" @click.self="close"><div class="modal">
+    <h2>{{ isNew ? 'Thêm tài khoản' : 'Sửa tài khoản' }}</h2>
+    <div class="grid2">
+      <div><label class="lb">Dịch vụ *</label><input class="field" v-model="f.service" placeholder="Chọn hoặc nhập dịch vụ" list="svcs">
+        <div class="chips"><span class="chip" :class="{ on: f.service===s }" v-for="s in store.catalog" :key="s" @click="f.service=s">{{ s }}</span></div></div>
+      <div><label class="lb">Tài khoản đăng nhập *</label><input class="field" v-model="f.account" autocomplete="off"></div>
+      <div><label class="lb">Mật khẩu</label><input class="field" v-model="f.password" autocomplete="off"></div>
+      <div><label class="lb">Giá thuê (đ)</label><input class="field" type="number" min="0" v-model="f.price"></div>
+      <div><label class="lb">Khách hàng</label><input class="field" v-model="f.customer"></div>
+      <div><label class="lb">Số điện thoại</label><input class="field" v-model="f.phone" inputmode="tel"></div>
+      <div><label class="lb">Email khách</label><input class="field" v-model="f.email" inputmode="email"></div>
+      <div><label class="lb">Zalo khách</label><input class="field" v-model="f.zalo"></div>
+      <div><label class="lb">Fb khách</label><input class="field" v-model="f.fb" placeholder="Link hoặc tên Facebook"></div>
+      <div><label class="lb">Ngày bắt đầu</label><input class="field" type="date" v-model="f.startDate"></div>
+      <div class="span2"><label class="lb">Ngày hết hạn * <span class="faint" style="font-weight:400">{{ isNew ? '(mặc định sau 1 năm, có thể chỉnh)' : '' }}</span></label>
+        <input class="field" type="date" v-model="f.endDate" @input="touchEnd">
+        <div class="chips"><span class="chip" v-for="m in [1,3,6,12,24]" :key="m" @click="quick(m)">{{ isNew ? 'Bắt đầu' : 'Gia hạn' }} +{{ m }} tháng</span></div></div>
+      <div class="span2"><label class="lb">Ghi chú</label><textarea class="field" rows="2" v-model="f.note"></textarea></div>
+      <div class="span2"><label class="switch"><input type="checkbox" :checked="f.status==='cancelled'" @change="f.status = $event.target.checked ? 'cancelled' : 'active'"> Đã huỷ / ngừng cho thuê (không nhắc hạn)</label></div>
+    </div>
+    <div class="warn" v-if="err">{{ err }}</div>
+    <div class="foot"><button class="btn ghost" @click="close">Huỷ</button><button class="btn" @click="submit">Lưu</button></div>
+  </div></div>`
+        };
+
+        const RenewDialog = {
+            setup() {
+                const r = ui.renew;
+                const base = computed(() => isDate(r.a.endDate) && daysLeft(r.a.endDate) >= 0 ? r.a.endDate : store.today);
+                const next = computed(() => addMonths(base.value, Math.max(1, Number(r.months) || 1)));
+                const submit = () => {
+                    const a = { ...r.a, endDate: next.value, status: 'active', lastNotified: '' };
+                    const rev = Number(r.amount) > 0 ? { type: 'renew', amount: Number(r.amount), date: isDate(r.date) ? r.date : store.today } : null;
+                    ui.renew = null; saveAccount(a, rev);
+                };
+                return { r, next, fmtDate, submit, close: () => { ui.renew = null; } };
+            },
+            template: `
+  <div class="mask" @click.self="close"><div class="modal" style="max-width:420px">
+    <h2>Gia hạn</h2>
+    <div class="muted">{{ r.a.service }} · {{ r.a.account }}</div>
+    <div class="chips" style="margin:12px 0"><span class="chip" :class="{ on: r.months===m }" v-for="m in [1,3,6,12]" :key="m" @click="r.months=m">{{ m }} tháng</span></div>
+    <label class="lb">Số tháng</label><input class="field" type="number" min="1" v-model.number="r.months">
+    <p>Hạn hiện tại <b>{{ fmtDate(r.a.endDate) }}</b> → hạn mới <b style="color:var(--green)">{{ fmtDate(next) }}</b></p>
+    <div class="grid2">
+      <div><label class="lb">Số tiền thu (đ)</label><input class="field" type="number" min="0" v-model.number="r.amount"></div>
+      <div><label class="lb">Ngày thu</label><input class="field" type="date" v-model="r.date"></div>
+    </div>
+    <div class="muted" style="font-size:12px;margin-top:6px">Số tiền này được ghi vào doanh thu. Nhập 0 nếu không muốn ghi nhận.</div>
+    <div class="foot"><button class="btn ghost" @click="close">Huỷ</button><button class="btn" @click="submit">Gia hạn</button></div>
+  </div></div>`
+        };
+
+        const UserForm = {
+            setup() {
+                const f = ui.userForm, err = ref(''), busy = ref(false);
+                const submit = async () => {
+                    busy.value = true; err.value = '';
+                    try {
+                        const r = await api('apiSaveUser', { username: f.username, name: f.name, role: f.role, password: f.password, active: f.active });
+                        if (!r.ok) throw new Error(r.error);
+                        const row = { username: f.username.trim(), name: f.name || f.username.trim(), role: f.role, active: f.active };
+                        const i = store.users.findIndex(u => u.username.toLowerCase() === row.username.toLowerCase());
+                        if (i >= 0) store.users[i] = { ...row, username: store.users[i].username }; else store.users.push(row);
+                        ui.userForm = null; toast('Đã lưu người dùng');
+                    } catch (e) { err.value = e.message; }
+                    busy.value = false;
+                };
+                return { f, err, busy, submit, close: () => { ui.userForm = null; } };
+            },
+            template: `
+  <div class="mask" @click.self="close"><div class="modal" style="max-width:420px">
+    <h2>{{ f.isNew ? 'Thêm người dùng' : 'Sửa người dùng' }}</h2>
+    <div class="grid2">
+      <div><label class="lb">Tên đăng nhập</label><input class="field" v-model="f.username" :disabled="!f.isNew" autocomplete="off"></div>
+      <div><label class="lb">Tên hiển thị</label><input class="field" v-model="f.name"></div>
+      <div><label class="lb">Vai trò</label><select class="field" v-model="f.role"><option value="staff">Nhân viên</option><option value="admin">Quản trị</option></select></div>
+      <div><label class="lb">{{ f.isNew ? 'Mật khẩu' : 'Mật khẩu mới (bỏ trống = giữ nguyên)' }}</label><input class="field" type="password" v-model="f.password" autocomplete="new-password"></div>
+      <div class="span2"><label class="switch"><input type="checkbox" v-model="f.active"> Cho phép đăng nhập</label></div>
+    </div>
+    <div class="warn" v-if="err">{{ err }}</div>
+    <div class="foot"><button class="btn ghost" @click="close">Huỷ</button><button class="btn" :disabled="busy" @click="submit">Lưu</button></div>
+  </div></div>`
+        };
+
+        const ConfirmDlg = {
+            setup() { return { c: ui.confirm, yes: () => { const f = ui.confirm.ok; ui.confirm = null; f(); }, no: () => { ui.confirm = null; } }; },
+            template: `<div class="mask" @click.self="no"><div class="modal" style="max-width:380px"><h2>Xác nhận</h2><p>{{ c.text }}</p>
+    <div class="foot"><button class="btn ghost" @click="no">Huỷ</button><button class="btn danger" @click="yes">Đồng ý</button></div></div></div>`
+        };
+
+        const LoginView = {
+            components: { Icon },
+            setup() {
+                const u = ref(lsGet('tkt_user') || ''), p = ref(''), remember = ref(lsGet('tkt_remember') !== '0'), busy = ref(false), err = ref('');
+                const submit = async () => {
+                    if (!u.value || !p.value) { err.value = 'Nhập tài khoản và mật khẩu'; return; }
+                    busy.value = true; err.value = '';
+                    try {
+                        const r = await gasRun('apiLogin', u.value.trim(), p.value, remember.value);
+                        if (!r.ok) throw new Error(r.error);
+                        saveToken(r.token, remember.value);
+                        lsSet('tkt_remember', remember.value ? '1' : '0');
+                        if (remember.value) lsSet('tkt_user', u.value.trim()); else lsDel('tkt_user');
+                        session.token = r.token; applyBoot(r); p.value = '';
+                        if (!location.hash) location.hash = '#/home';
+                    } catch (e) { err.value = e.message; }
+                    busy.value = false;
+                };
+                return { u, p, remember, busy, err, submit };
+            },
+            template: `
+  <div class="center"><form class="card login" @submit.prevent="submit">
+    <div class="logo"><Icon n="key"/></div>
+    <h1 style="text-align:center">Quản Lý Tài Khoản Thuê</h1>
+    <p class="muted" style="text-align:center;margin:4px 0 16px">Đăng nhập để tiếp tục</p>
+    <label class="lb">Tài khoản</label><input class="field" v-model="u" autocomplete="username" autocapitalize="off" autofocus>
+    <label class="lb" style="margin-top:10px">Mật khẩu</label><input class="field" type="password" v-model="p" autocomplete="current-password">
+    <label class="switch" style="margin-top:12px;font-weight:500"><input type="checkbox" v-model="remember"> Ghi nhớ đăng nhập (30 ngày)</label>
+    <div class="warn" v-if="err">{{ err }}</div>
+    <button class="btn" style="width:100%;margin-top:16px" :disabled="busy">{{ busy ? 'Đang đăng nhập...' : 'Đăng nhập' }}</button>
+  </form></div>`
+        };
+
+        /* ---------- Router & Root ---------- */
+        const parseHash = () => { const r = location.hash.replace(/^#\/?/, '').split('?')[0]; return pages[r] ? r : 'home'; };
+        const route = ref(parseHash());
+        window.addEventListener('hashchange', () => { route.value = parseHash(); window.scrollTo(0, 0); });
+
+        const Root = {
+            components: { Icon, LoginView, AccountForm, RenewDialog, UserForm, ConfirmDlg },
+            setup() {
+                const go = n => { location.hash = '#/' + n; };
+                const allTabs = [['home', 'home', 'Tổng quan'], ['accounts', 'list', 'Tài khoản'], ['revenue', 'chart', 'Doanh thu', 'admin'], ['settings', 'settings', 'Cài đặt']];
+                const tabs = computed(() => allTabs.filter(t => !t[3] || (store.user && store.user.role === t[3])));
+                const refresh = async () => {
+                    try { const r = await api('apiGetBootData'); if (r.ok) { applyBoot(r); if (store.acc.loaded) loadAcc(); toast('Đã tải lại dữ liệu'); } } catch (e) { toast(e.message, 'error'); }
+                };
+                return { session, store, ui, route, pages, tabs, serviceOptions, go, logout, refresh };
+            },
+            template: `
+  <div v-if="session.booting" class="center"><div class="spin"></div></div>
+  <login-view v-else-if="!store.user"/>
+  <div v-else class="shell">
+    <aside class="sidebar">
+      <div class="brand"><Icon n="key"/> Thuê Tài Khoản</div>
+      <button v-for="t in tabs" :key="t[0]" class="nav" :class="{ on: route===t[0] }" @click="go(t[0])"><Icon :n="t[1]"/> {{ t[2] }}</button>
+      <div class="spacer"></div>
+      <button class="nav" @click="refresh"><Icon n="refresh"/> Tải lại dữ liệu</button>
+      <div class="me"><div class="bold">{{ store.user.name }}</div><div class="muted">{{ store.user.role==='admin' ? 'Quản trị viên' : 'Nhân viên' }}</div></div>
+      <button class="nav" @click="logout()"><Icon n="logout"/> Đăng xuất</button>
+    </aside>
+    <main><keep-alive><component :is="pages[route]"/></keep-alive></main>
+    <nav class="bottom-nav">
+      <button v-for="t in tabs" :key="t[0]" class="nav" style="flex:1" :class="{ on: route===t[0] }" @click="go(t[0])"><Icon :n="t[1]"/>{{ t[2] }}</button>
+      <button class="nav" style="flex:1" @click="logout()"><Icon n="logout"/>Thoát</button>
+    </nav>
+  </div>
+  <account-form v-if="ui.form" :key="ui.form.id"/>
+  <renew-dialog v-if="ui.renew" :key="ui.renew.a.id"/>
+  <user-form v-if="ui.userForm" :key="ui.userForm.username || 'new'"/>
+  <confirm-dlg v-if="ui.confirm"/>
+  <datalist id="svcs"><option v-for="s in serviceOptions" :key="s" :value="s"></option></datalist>`
+        };
+
+        createApp(Root).mount('#app');
+        if (session.token) bootstrap();
+    </script>
+</body>
+
+</html>
