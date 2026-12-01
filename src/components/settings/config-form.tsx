@@ -102,7 +102,7 @@ export function ConfigForm({ initial }: { initial: Config }) {
           <Field label={cfg.emailProvider === "cloudflare" ? "Email gửi đi (thuộc domain Cloudflare)" : "Email gửi đi"}>
             <Input
               className={control}
-              placeholder={cfg.emailProvider === "cloudflare" ? "nhac-han@ten-mien-cua-ban.com" : "onboarding@resend.dev"}
+              placeholder={cfg.emailProvider === "cloudflare" ? "noreply@huynhdaibao.io.vn" : "onboarding@resend.dev"}
               {...bind("emailFrom")}
             />
           </Field>
